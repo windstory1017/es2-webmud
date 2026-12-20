@@ -111,7 +111,8 @@ def test_arena_rules():
     for want in ['#define FEE         50000', '#define WAIT_TICKS  60', '#define END_TICKS   3',
                  '#define COOL_TICKS  3', '#define RANK_MIN    10',
                  'string query_save_file() { return DATA_DIR + "daemon/arena"; }',
-                 'message("channel:event"', '雕像被從武威營擂台上扛了下來', 'KO_MSG', '打飛出場', '力壓群雄',
+                 'message("channel:event"', '雕像被從擂台上扛了下來', 'KO_MSG', '力挫群雄',
+                 '邀請天下英雄切磋比武，', '比武擂台敲響銅鑼，',
                  'ob->set_stat_current(st, max / 10);', 'ob->set_temp("last_location", STAND);']:
         assert want in s, want
     # 打飛一人：對手勝場 +1、場次 +1；被打飛只記場次
@@ -168,3 +169,13 @@ def test_wait_on_stand():
     assert 'foreach(object f in fighters) {' in d and 'send_to_ring(f, RING_DIR + cells[k]);' in d
     assert 'void rescue_ring()' in d and 'catch(tick_work())' in d
     assert 'find_call_out("tick") < 0' in d and 'ARENA_D->query_state();' in read(A / 'ring.h')
+
+
+def test_broadcast_no_wuwei():
+    # 擂台廣播一律不出現「武威」（使用者指示，2026-12-20）
+    import re
+    d = read(MUD / 'daemon/misc/arena_d.c')
+    for m in re.findall(r'broadcast(?:_spaced)?\((.*?)\);', d, re.S):
+        assert '武威' not in m, m
+    k = d[d.index('#define KO_MSG'):d.index('private string knockout_msg')]
+    assert '武威' not in k
