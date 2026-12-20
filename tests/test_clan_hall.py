@@ -119,6 +119,7 @@ def test_layout_and_npcs():
     l = read('d/clan/npc/guest_leader.c')
     assert 'set_class("soldier");' in l and 'carry_object' not in l
     assert 'set("chat_chance_combat", 50);' in l
+    assert 'set_level(20);' in l and 'set_skill("berserk", 200);' in l and '(: command, "berserk" :)' in l
     assert 'inherit "/feature/npc/dummy";' in read('d/clan/npc/combat_stake.c')
     b = read('d/clan/obj/storage_box.c')
     assert 'set_max_encumbrance(4500000);' in b and 'water' not in b
