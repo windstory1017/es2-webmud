@@ -51,5 +51,5 @@ void accept_inquiry(object who, string key)
         command("say " + who->name() + "在擂台上比過" + chinese_number(bouts) + "場，勝了"
             + chinese_number(wins) + "場，勝率" + ARENA_D->rate_str(bouts, wins) + "。");
     command("emote 翻開名冊，把演武榜指給" + who->name() + "看。");
-    tell_object(who, ARENA_D->top_text("武威營擂台演武榜", ARENA_D->query_top()));
+    tell_object(who, ARENA_D->top_text("擂台演武榜", ARENA_D->query_top()));
 }

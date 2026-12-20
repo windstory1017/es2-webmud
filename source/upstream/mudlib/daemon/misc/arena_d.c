@@ -114,6 +114,12 @@ private void broadcast(string msg)
     message("channel:event", YEL + msg + "\n" NOR, in_game_users());
 }
 
+// 前後各空一行的廣播（開局、開打，使用者指示，2026-12-20）。
+private void broadcast_spaced(string msg)
+{
+    message("channel:event", "\n" YEL + msg + "\n" NOR "\n", in_game_users());
+}
+
 private void start_ticking()
 {
     remove_call_out("tick");
@@ -317,12 +323,12 @@ string board_text(string name)
     string msg;
 
     if( name == "榜單" || name == "各種榜單" || name == "各式榜單" ) return index_text();
-    if( name == "演武榜" ) return top_text("武威營擂台演武榜", query_top());
-    if( cb[name] ) return top_text("武威營擂台" + name, query_top(3, cb[name]));
-    if( rb[name] ) return top_text("武威營擂台" + name, query_top(5, rb[name]));
+    if( name == "演武榜" ) return top_text("擂台演武榜", query_top());
+    if( cb[name] ) return top_text("擂台" + name, query_top(3, cb[name]));
+    if( rb[name] ) return top_text("擂台" + name, query_top(5, rb[name]));
     if( !fb[name] ) return 0;
 
-    msg = top_text("武威營擂台" + name, query_top(4, fb[name][1..]));
+    msg = top_text("擂台" + name, query_top(4, fb[name][1..]));
     list = query_versus(name);
     msg += "\n" + fb[name][0] + "對上其他門派";
     if( !sizeof(list) ) return msg + "，還沒有勝負紀錄。\n";
@@ -414,8 +420,7 @@ int join(object who)
         fighters = ({});
         fatigue0 = ([]);
         winner = 0;
-        broadcast("武威營擂台開局了！" + who_str(who)
-            + "已經在擂台小看台候場，有意較量的好手請速往喬陰東郊的擂台小看台報名！");
+        broadcast_spaced(who_str(who) + "邀請天下英雄切磋比武，在擂台上恭候各路好漢指點！");
         start_ticking();
     }
 
@@ -434,7 +439,7 @@ private void send_to_ring(object who, string room)
     if( environment(who) == find_object(STAND) )
         message_vision("兩名小兵領著$N走下看台，從擂台邊的小門送上了擂台。\n", who);
     else if( environment(who) )
-        message_vision("兩名武威營小兵匆匆趕到，說擂台鑼響了，不由分說把$N架走。\n", who);
+        message_vision("兩名小兵匆匆趕到，說擂台鑼響了，不由分說把$N架走。\n", who);
     if( who->is_busy() ) who->start_busy(0);
     who->move(room);
     message("vision", who->name() + "被小兵領上了擂台。\n", environment(who), who);
@@ -445,16 +450,16 @@ private void send_to_ring(object who, string room)
 // 回傳 1 表示已經處理，不會真的死。
 // ------------------------------------------------------------------
 
-// 被打出場的全頻廣播敘述（使用者指示，2026-12-19）：$K 出手的人，$V 被打出場的人。
+// 被打出場的全頻廣播（使用者指示，2026-12-20）：簡短、不寫招式過程，
+// 也不寫拳腳兵刃法術（職業、門派各不相同，看不出最後用什麼把人打倒）。$K 出手的人，$V 被打出場的人。
 #define KO_MSG ({ \
-    "武威營擂台上，$K一招正中$V胸口，$V整個人倒飛出去，重重摔在台板上，被小兵抬下了擂台！", \
-    "武威營擂台上，$V一個疏神，被$K搶進中宮，連退七八步撞斷了欄杆，就此打飛出場！", \
-    "武威營擂台上，$K攻勢如潮，$V左支右絀，終於招架不住，被打得仰天跌倒，爬不起身！", \
-    "武威營擂台上，$V和$K硬拚一記，只聽得一聲悶響，$V踉蹌倒地，被小兵架下了擂台！", \
+    "$V久戰不支，一個踉蹌被$K逼下擂台，只得黯然退場！", \
+    "$K越戰越勇，$V終於支撐不住，敗下陣來！", \
+    "$V一著失手，被$K打得倒退數步，跌下了擂台！", \
+    "$V與$K鬥了半晌，終究技遜一籌，黯然退下擂台！", \
 })
 #define LOSE_MSG ({ \
-    "武威營擂台上，$V力竭倒地，再也爬不起來，被小兵抬下了擂台！", \
-    "武威營擂台上，$V腳下一軟，栽倒在台板上，落敗出場！", \
+    "$V力竭難支，頹然倒在台上，被小兵抬了下去！", \
 })
 
 private string knockout_msg(object ob, object killer)
@@ -506,7 +511,7 @@ private void check_fighters()
             drop_tenth(f);
             to_stand(f, "兩名小兵扛著一尊長得像" + f->name() + "的雕像走上看台，往角落一放。\n");
             add_record(f, 0);
-            broadcast("一尊長得像" + who_str(f) + "的雕像被從武威營擂台上扛了下來。");
+            broadcast("一尊長得像" + who_str(f) + "的雕像被從擂台上扛了下來。");
             continue;
         }
         // 候場時離開小看台也照樣算數，開打時不管人在哪裡都拉上台（使用者指示，2026-12-19）。
@@ -515,7 +520,7 @@ private void check_fighters()
             fighters -= ({ f });
             clear_feud(f);
             add_record(f, 0);
-            broadcast("武威營擂台上，" + who_str(f) + "一個失足跌下擂台，落敗出場！");
+            broadcast(who_str(f) + "一個失足跌下擂台，就此落敗出場！");
         }
     }
 }
@@ -532,8 +537,7 @@ private void start_fight()
         send_to_ring(f, RING_DIR + cells[k]);
         cells -= ({ cells[k] });
     }
-    broadcast("武威營擂台比武開打！" + chinese_number(sizeof(fighters))
-        + "位好手在台上一決高下！");
+    broadcast_spaced("比武擂台敲響銅鑼，台上眾人各自抱拳，一場龍爭虎鬥就此展開！");
     foreach(object f in fighters)
         tell_object(f, HIR "\n台下一聲鑼響，比武開始了！\n\n" NOR);
 }
@@ -561,9 +565,9 @@ private void send_winner()
         message_vision("$N在擂台上環顧四周，台上已經沒有人能和$N對陣了。\n", winner);
         to_stand(winner, "兩名小兵簇擁著" + winner->name() + "走下擂台，看台上爆出一片叫好聲。\n");
         tell_object(winner, "兩名小兵簇擁著你走下擂台，看台上爆出一片叫好聲。\n");
-        broadcast("武威營擂台比武分出勝負：" + who_str(winner) + "力壓群雄，獨佔擂台！");
+        broadcast_spaced(who_str(winner) + "力挫群雄，獨自傲立擂台之上，台下喝采之聲久久不絕！");
     } else
-        broadcast("武威營擂台比武無人勝出，就此散場。");
+        broadcast("擂台上人去台空，這一場比武無人勝出。");
     fighters = ({});
     fatigue0 = ([]);
     winner = 0;
