@@ -420,7 +420,7 @@ int join(object who)
         fighters = ({});
         fatigue0 = ([]);
         winner = 0;
-        broadcast_spaced(who_str(who) + "邀請天下英雄切磋比武，有意一較高下的好手速來報名！");
+        broadcast_spaced(who_str(who) + "邀請天下英雄切磋比武，不論出身門派、不問名頭大小，有意一較高下的好手速來報名！");
         start_ticking();
     }
 
