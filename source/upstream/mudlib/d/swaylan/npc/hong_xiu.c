@@ -6,7 +6,8 @@
 //   ● 開出豹子時押大、押小都輸；總點、單骰照賠。
 //   ● 賭注從錢莊存款（bank_account）扣，贏的錢也存回存款，不動身上的錢（使用者指示，2026-12-22）。
 //   ● 掀盅那一刻才同時收錢與付錢：斷線、下線或存款不夠付所有門的人跳過，不收錢。
-//   ● 紅袖說的話只有跟她對話的人看得到；搖盅、掀盅全場看得到。
+//   ● 紅袖說的話只有跟她對話的人看得到；搖盅、掀盅與這一把贏錢的人全場看得到
+//     （使用者指示，2026-12-23）；誰輸了、押中哪幾門、存款餘額只有本人看得到。
 //   ● gamble 頻道只公告開業、停業，以及開出豹子與押中的人。
 
 #include <ansi.h>
@@ -315,8 +316,19 @@ private string result_name(int *d)
     return chinese_number(sum) + "點，" + (sum >= 11 ? "大" : "小");
 }
 
-// 結算一位客官：傳回他靠豹子贏得的兩數（給頻道公告用）。
-private int settle(object who, int *d)
+// 全場看得到誰贏了多少，輸的人不公開；本人已經看到自己的明細，不再重複。押注後離開的人也看得到。
+private void show_winner(object who, int net)
+{
+    object room = environment();
+    string msg = show_name(who) + "贏了" + chinese_number(net) + "兩黃金。\n";
+
+    if( room ) tell_room(room, msg, ({ who }));
+    foreach(object ob in order)
+        if( objectp(ob) && ob != who && environment(ob) != room ) tell_object(ob, msg);
+}
+
+// 結算一位客官：傳回 ({ 淨輸贏, 靠豹子贏得的兩數 })，都是兩數。
+private int *settle(object who, int *d)
 {
     int net = 0, back = 0, by_triple = 0, n;
 
@@ -339,7 +351,7 @@ private int settle(object who, int *d)
     if( back ) who->add("bank_account", back * GOLD_VALUE);
     who->save();
     tell_object(who, "你在錢莊的存款還有" + BALANCE_CMD->money_string(who->query("bank_account")) + "。\n");
-    return by_triple;
+    return ({ net, by_triple });
 }
 
 // 從錢莊存款收錢；存款不夠傳回 0。
@@ -354,7 +366,8 @@ private int collect(object who, int amount)
 void open_cup()
 {
     object *players = ({});
-    int *d, won;
+    int *d;
+    mapping result = ([]);
     string *winners = ({});
 
     drop_gone();
@@ -378,9 +391,12 @@ void open_cup()
     board = board[0..BOARD_SIZE - 1];
 
     foreach(object who in players) {
-        won = settle(who, d);
-        if( won ) winners += ({ show_name(who) + "押中，贏得" + chinese_number(won) + "兩黃金" });
+        result[who] = settle(who, d);
+        if( result[who][1] )
+            winners += ({ show_name(who) + "押中，贏得" + chinese_number(result[who][1]) + "兩黃金" });
     }
+    foreach(object who in players)
+        if( result[who][0] > 0 ) show_winner(who, result[who][0]);
     if( d[0] == d[2] )
         broadcast("如意賭坊開出豹子，三個" + chinese_number(d[0]) + "！"
             + (sizeof(winners) ? implode(winners, "；") + "。" : ""));

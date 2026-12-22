@@ -46,6 +46,11 @@ def test_bets_use_bank_deposit():
     assert 'pay_money' not in NPC and '/obj/money' not in NPC
 
 
+def test_everyone_sees_winners_only():
+    # 使用者指示（2026-12-23）：開盅後全場看得到贏的人，輸的人不公開
+    assert 'if( result[who][0] > 0 ) show_winner(who, result[who][0]);' in NPC and 'tell_room(room, msg, ({ who }))' in NPC
+
+
 def test_help():
     h = (MUD / 'docs/help/gamble2.txt').read_text(encoding='utf-8')
     for cmd in ('for big', 'for small', 'for same', 'for 555', 'for 5 ', 'for 05'):
