@@ -51,6 +51,12 @@ def test_everyone_sees_winners_only():
     assert 'if( result[who][0] > 0 ) show_winner(who, result[who][0]);' in NPC and 'tell_room(room, msg, ({ who }))' in NPC
 
 
+def test_reminders_are_public():
+    # 使用者指示（2026-12-23）：下注提醒與下好離手全場看得到
+    for msg in ('有客官下注了', '就要開盅了', '下好離手！'):
+        assert 'announce("' + msg in NPC, msg
+
+
 def test_help():
     h = (MUD / 'docs/help/gamble2.txt').read_text(encoding='utf-8')
     for cmd in ('for big', 'for small', 'for same', 'for 555', 'for 5 ', 'for 05'):
