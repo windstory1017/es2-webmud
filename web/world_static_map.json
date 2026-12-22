@@ -14414,13 +14414,13 @@
     {
       "from": "/d/arena/slope",
       "to": "/d/arena/stand",
-      "direction": "southup",
+      "direction": "camp",
       "resolved": true
     },
     {
       "from": "/d/arena/stand",
       "to": "/d/arena/slope",
-      "direction": "northdown",
+      "direction": "out",
       "resolved": true
     },
     {
