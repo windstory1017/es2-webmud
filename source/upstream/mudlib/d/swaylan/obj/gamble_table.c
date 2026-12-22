@@ -20,7 +20,8 @@ varargs string long(int raw)
         + (dealer ? dealer->bets_string() : "桌上還沒有人下注。\n")
         + @RULE
 
-桌邊用硃筆寫著押注 (bet) 的規矩，每門一兩到一百兩黃金，最多三門：
+桌邊用硃筆寫著押注 (bet) 的規矩，每門一兩到一百兩黃金，最多三門，
+賭注從錢莊的存款扣，贏的錢也存回去：
   大　　　　　bet 10 for big　　  十一點以上，一賠一
   小　　　　　bet 10 for small　　十點以下，一賠一
   任何豹子　　bet 10 for same　　 一賠三十

@@ -4,12 +4,13 @@
 //   ● 莊家搖一盅三顆骰子，全桌共用同一把結果。第一個人下注後 30 秒開盅，一把最多 10 人。
 //   ● 每門 1～100 兩黃金，一人一把最多三門；大、小只能擇一；總點 3 與豹子一、總點 18 與豹子六是同一門。
 //   ● 開出豹子時押大、押小都輸；總點、單骰照賠。
-//   ● 掀盅那一刻才同時收錢與付錢：斷線、下線或錢不夠付所有門的人跳過，不收錢。
-//   ● 獎金背不動時直接存進錢莊存款（bank_account）。
+//   ● 賭注從錢莊存款（bank_account）扣，贏的錢也存回存款，不動身上的錢（使用者指示，2026-12-22）。
+//   ● 掀盅那一刻才同時收錢與付錢：斷線、下線或存款不夠付所有門的人跳過，不收錢。
 //   ● 紅袖說的話只有跟她對話的人看得到；搖盅、掀盅全場看得到。
 //   ● gamble 頻道只公告開業、停業，以及開出豹子與押中的人。
 
 #include <ansi.h>
+#include <command.h>
 #include <npc.h>
 inherit F_VILLAGER;
 
@@ -22,9 +23,6 @@ inherit F_VILLAGER;
 #define TICK            2           // 1 tick 約 2 秒
 #define IDLE_SECONDS    600         // 閒置多久停業
 #define BOARD_SIZE      10          // 水牌記最近幾把
-#define GOLD_OB         "/obj/money/gold"
-#define SYCEE_OB        "/obj/money/sycee"
-#define SYCEE_GOLD      100         // 一個金元寶 = 一百兩黃金
 
 #define ODDS_SAME       30          // 任何豹子
 #define ODDS_TRIPLE     180         // 指定豹子（總點 3、18 相同）
@@ -162,6 +160,11 @@ private int total_bet(object who)
     return total;
 }
 
+private int can_pay(object who, int amount)
+{
+    return (int)who->query("bank_account") >= amount * GOLD_VALUE;
+}
+
 // ───────────── 賭桌與水牌 ─────────────
 
 private string show_name(object who)
@@ -238,9 +241,9 @@ int do_bet(string arg)
         talk(me, "這把桌邊已經坐滿了，客官等下一把吧。");
         return 1;
     }
-    // 這裡只看錢夠不夠付所有押的門，掀盅時才收錢。
-    if( !me->pay_money(((bets[me] ? total_bet(me) : 0) + amount) * GOLD_VALUE, 1) ) {
-        talk(me, "客官身上的錢不夠這個數。");
+    // 這裡只看錢莊存款夠不夠付所有押的門，掀盅時才扣款。
+    if( !can_pay(me, (bets[me] ? total_bet(me) : 0) + amount) ) {
+        talk(me, "客官在錢莊的存款不夠這個數，本坊只從存款收注，不收現銀。");
         return 1;
     }
 
@@ -312,30 +315,6 @@ private string result_name(int *d)
     return chinese_number(sum) + "點，" + (sum >= 11 ? "大" : "小");
 }
 
-// 付錢：滿一百兩的部分付金元寶、零頭付黃金；背不動的傳回兩數，由錢莊代收。
-private int give_money(object who, string file, int amount, int gold_each)
-{
-    object ob;
-
-    if( amount <= 0 ) return 0;
-    ob = new(file);
-    ob->set_amount(amount);
-    if( ob->move(who) ) return 0;
-    destruct(ob);
-    return amount * gold_each;
-}
-
-private void pay(object who, int amount)
-{
-    int left = give_money(who, SYCEE_OB, amount / SYCEE_GOLD, SYCEE_GOLD)
-        + give_money(who, GOLD_OB, amount % SYCEE_GOLD, 1);
-
-    if( !left ) return;
-    who->add("bank_account", left * GOLD_VALUE);
-    who->save();
-    talk(who, "這許多錢客官背不動，" + chinese_number(left) + "兩黃金已經替您存進錢莊了。");
-}
-
 // 結算一位客官：傳回他靠豹子贏得的兩數（給頻道公告用）。
 private int settle(object who, int *d)
 {
@@ -357,33 +336,18 @@ private int settle(object who, int *d)
         tell_object(who, net > 0 ? "這一把你一共贏了" + chinese_number(net) + "兩黃金。\n"
             : net < 0 ? "這一把你一共輸了" + chinese_number(-net) + "兩黃金。\n"
             : "這一把你不輸不贏。\n");
-    pay(who, back);
+    if( back ) who->add("bank_account", back * GOLD_VALUE);
+    who->save();
+    tell_object(who, "你在錢莊的存款還有" + BALANCE_CMD->money_string(who->query("bank_account")) + "。\n");
     return by_triple;
 }
 
-private int wealth(object who)
-{
-    int total = 0;
-
-    foreach(object ob in all_inventory(who))
-        if( ob->query("money_id") ) total += ob->value();
-    return total;
-}
-
-// 收錢；付不出傳回 0。零錢找回來時若背不動，pay_money 會中途出錯，
-// 已經扣掉的錢就存進錢莊還給他，也不影響整桌。
+// 從錢莊存款收錢；存款不夠傳回 0。
 private int collect(object who, int amount)
 {
-    int before = wealth(who), paid = 0;
-
-    if( !catch(paid = who->pay_money(amount * GOLD_VALUE)) ) return paid;
-    before -= wealth(who);
-    if( before > 0 ) {
-        who->add("bank_account", before);
-        who->save();
-        talk(who, "找回的零錢客官背不動，已經替您存進錢莊了。");
-    }
-    return 0;
+    if( !can_pay(who, amount) ) return 0;
+    who->add("bank_account", -amount * GOLD_VALUE);
+    return 1;
 }
 
 // 掀盅：收錢、開骰、付錢在同一刻完成，中途斷線的人不會白白損失。
@@ -396,7 +360,7 @@ void open_cup()
     drop_gone();
     foreach(object who in order) {
         if( !collect(who, total_bet(who)) ) {
-            talk(who, "客官身上的錢付不出這些注，這把就算了。");
+            talk(who, "客官的存款付不出這些注，這把就算了。");
             continue;
         }
         players += ({ who });
