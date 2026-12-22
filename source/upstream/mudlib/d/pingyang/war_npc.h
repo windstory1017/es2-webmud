@@ -3,22 +3,35 @@
 // 會參戰的 NPC（平陽寨、武威軍營）在檔頭 include 這個檔：
 //   1. create() 裡 setup() 之前呼叫 PINGYANG_WAR_BOOST：事件要生出提升過的分身時，
 //      由事件程式改等級、強度與戰法；平常什麼都不做。
-//   2. 被打昏、或比試落敗（NPC 之間用 fight，勝負一分就收招）時先問事件程式：
-//      NPC 之間只打暈不打死，敗給別的 NPC 就出局（離場）。
+//   2. 昏倒時通知事件程式（有名號的人第一次倒下要廣播）；NPC 之間用 fight，比試落敗時改成真的昏倒：
+//      只打暈不打死，倒在原地，時間到醒來再戰；同一場倒下滿三次就躺到戰事結束（revive 先問事件程式）。
 #include "/d/pingyang/pingyang.h"
 
 #define PINGYANG_WAR_BOOST  PINGYANG_WAR_D->boost_me(this_object())
 
 varargs void unconcious(string reason)
 {
-    if( PINGYANG_WAR_D->on_knockout(this_object()) ) return;
+    PINGYANG_WAR_D->on_faint(this_object());
     ::unconcious(reason);
 }
 
 void lose_fight(object opponent)
 {
-    if( PINGYANG_WAR_D->on_knockout(this_object()) ) return;
+    if( PINGYANG_WAR_D->on_lose(this_object()) ) {
+        this_object()->unconcious();
+        return;
+    }
     ::lose_fight(opponent);
+}
+
+varargs void revive(int quiet)
+{
+    if( PINGYANG_WAR_D->keep_down(this_object()) ) {
+        remove_call_out("revive");
+        call_out("revive", 10, quiet);
+        return;
+    }
+    ::revive(quiet);
 }
 
 void die()

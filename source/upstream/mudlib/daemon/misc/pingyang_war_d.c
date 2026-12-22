@@ -55,6 +55,9 @@
 #define WW_SOLDIER ({ "gate_guard", "soldier", "captain" })
 #define WW_NAMED ({ "tsung_dingyuan", "fan_tieshan", "lu_zhaoyuan" })
 
+// 每人醒來再戰的次數上限：第 MAX_FALLS 次倒下就躺到戰事結束，不再算人數。
+#define MAX_FALLS 3
+
 // 有名號的人倒下時的全頻廣播（被殺死或被打暈出局都算）。
 #define DOWN_MSG ([ \
     "gong_sun_yi_xiao": "平陽寨寨主公孫一笑終於倒了下去，平陽寨的人馬頓時一陣大亂。", \
@@ -87,8 +90,11 @@ static string starter = "";     // 這一場的開啟者（領獎的人）
 static object letter;           // 在外的密函
 static object drum;             // 丙線的軍鼓
 static int drums;               // 軍鼓敲了幾通
-static object *side_py = ({});  // 平陽寨這一邊還在場上的人
+static object *side_py = ({});  // 平陽寨這一邊還在場上的人（昏倒的也算，醒來再戰）
 static object *side_ww = ({});  // 武威軍營這一邊還在場上的人
+static string *fallen = ({});   // 這一場已經廣播過倒下的有名號人物（檔名）
+static mapping falls = ([]);    // 每個參戰者這一場倒下幾次
+static object *spent = ({});    // 倒下滿 MAX_FALLS 次、躺到戰事結束的人（已從兩邊除名）
 static object *clones = ({});   // 事件生出來的人（收尾時收走）
 static mixed *held = ({});      // 收進後台的原本 NPC：({ 物件, 原本的房間 })
 static mixed *groups = ({});    // 丙線武威的三人一組
@@ -118,6 +124,7 @@ string query_line() { return line; }
 int gate_locked() { return phase == "jia"; }
 int letter_available() { return phase == "idle"; }
 object *query_side(string s) { return s == "py" ? side_py - ({ 0 }) : side_ww - ({ 0 }); }
+int query_standing(string s) { return sizeof(filter_array(query_side(s), (: living :))); }
 
 private object *in_game_users()
 {
@@ -173,60 +180,59 @@ private void stash(object ob, string room)
     held += ({ ({ ob, room }) });
 }
 
-// 出局：從場上移走。分身直接收走，原本的 NPC 收進後台，收尾時送回。
-private void take_out(object ob, int quiet)
-{
-    string f;
-    object room;
-
-    if( !objectp(ob) ) return;
-    side_py -= ({ ob, 0 });
-    side_ww -= ({ ob, 0 });
-    groups = map(groups, (: $1 - ({ $2, 0 }) :), ob);
-    f = short_file(ob);
-    if( !quiet && !undefinedp(DOWN_MSG[f]) ) shout(HIW, DOWN_MSG[f]);
-    room = environment(ob);
-    if( !quiet && room ) message("vision", ob->name() + "眼前一黑，倒了下去，被人七手八腳地拖離了戰場。\n", room, ob);
-    heal_full(ob);
-    if( member_array(ob, clones) != -1 ) {
-        clones -= ({ ob });
-        ob->remove_all_enemy();
-        ob->move(HOLD);
-        call_out("destruct_later", 0, ob);
-    } else {
-        stash(ob, room ? base_name(room) : "");
-    }
-}
-
 void destruct_later(object ob)
 {
     if( objectp(ob) ) destruct(ob);
 }
 
-// 參戰的 NPC 昏倒：被 NPC 打昏就出局（NPC 之間只打暈不打死）；被玩家打昏照常昏倒，留給玩家補刀。
-int on_knockout(object ob)
+// 有名號的人倒下（昏倒或被殺）：這一場第一次倒下才全頻廣播。
+private void announce_down(object ob)
 {
-    object by;
+    string f = short_file(ob);
 
-    if( !is_participant(ob) ) return 0;
-    by = ob->last_damage_giver();
-    if( objectp(by) && userp(by) ) return 0;
-    take_out(ob, 0);
-    call_out("check_end", 0);
-    return 1;
+    if( undefinedp(DOWN_MSG[f]) || member_array(f, fallen) != -1 ) return;
+    fallen += ({ f });
+    shout(HIW, DOWN_MSG[f]);
 }
 
-// 參戰的 NPC 被殺死：算出局。
+// 參戰的 NPC 比試落敗（NPC 之間用 fight，勝負一分就收招）：回傳 1，由掛鉤改成真的昏倒。
+int on_lose(object ob)
+{
+    return is_participant(ob);
+}
+
+// 參戰的 NPC 昏倒：NPC 之間只打暈不打死，倒在原地，時間到自己醒來再戰（被玩家打昏也一樣，玩家可以補刀）。
+void on_faint(object ob)
+{
+    if( !is_participant(ob) ) return;
+    announce_down(ob);
+    falls[ob]++;
+    if( falls[ob] >= MAX_FALLS ) {
+        side_py -= ({ ob, 0 });
+        side_ww -= ({ ob, 0 });
+        groups = map(groups, (: $1 - ({ $2, 0 }) :), ob);
+        spent += ({ ob });
+    }
+    call_out("check_end", 0);
+}
+
+// 倒下滿 MAX_FALLS 次的人：戰事結束前都醒不過來（由掛鉤的 revive() 問）。
+int keep_down(object ob)
+{
+    return objectp(ob) && member_array(ob, spent) != -1
+        && (phase == "jia" || phase == "yi" || phase == "bing");
+}
+
+// 參戰的 NPC 被殺死：從場上除名。
 void on_death(object ob)
 {
-    string f;
-
+    spent -= ({ ob, 0 });
     if( !is_participant(ob) ) return;
     side_py -= ({ ob, 0 });
     side_ww -= ({ ob, 0 });
+    groups = map(groups, (: $1 - ({ $2, 0 }) :), ob);
     clones -= ({ ob });
-    f = short_file(ob);
-    if( !undefinedp(DOWN_MSG[f]) ) shout(HIW, DOWN_MSG[f]);
+    announce_down(ob);
     call_out("check_end", 0);
 }
 
@@ -791,11 +797,12 @@ int check_end()
     if( sizeof(jobs) ) return 0;     // 人還沒生完
     side_py -= ({ 0 });
     side_ww -= ({ 0 });
-    if( !sizeof(side_py) ) {
+    // 歸零：這一邊的人全都倒在地上。昏倒的人時間到會醒來再戰，倒下滿 MAX_FALLS 次的已經除名。
+    if( !sizeof(filter_array(side_py, (: living :))) ) {
         finish(line + "_py_down");
         return 1;
     }
-    if( line != "jia" && !sizeof(side_ww) ) {
+    if( line != "jia" && !sizeof(filter_array(side_ww, (: living :))) ) {
         finish(line + "_ww_down");
         return 1;
     }
@@ -836,18 +843,30 @@ void restore_all()
         destruct(ob);
     }
     clones = ({});
+    // 留在場上的原本 NPC（例如乙線營裡原本的守兵）：停手、補滿，昏倒的扶起來。
+    foreach(object ob in side_py + side_ww + spent) {
+        if( !objectp(ob) || member_array(ob, clones) != -1 ) continue;
+        ob->remove_all_enemy();
+        ob->remove_all_killer();
+        heal_full(ob);
+        if( !living(ob) ) ob->revive(1);
+    }
     foreach(mixed *h in held) {
         object ob = h[0];
         if( !objectp(ob) ) continue;
         ob->remove_all_enemy();
         ob->remove_all_killer();
         heal_full(ob);
+        if( !living(ob) ) ob->revive(1);
         if( !stringp(h[1]) || h[1] == "" || !ob->move(h[1]) ) destruct(ob);
     }
     held = ({});
     side_py = ({});
     side_ww = ({});
     groups = ({});
+    fallen = ({});
+    falls = ([]);
+    spent = ({});
     neutral = 0;
     if( objectp(drum) ) destruct(drum);
 }
