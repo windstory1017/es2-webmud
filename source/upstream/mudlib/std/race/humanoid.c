@@ -333,6 +333,12 @@ statistic_exhausted(object ob, mapping flag)
 
     // Unconcious
     if( flag["gin"] || flag["kee"] || flag["sen"] ) {
+	// 比武擂台上被打昏就算落敗，和形體歸零一樣交給擂台處理：三人以上混戰時，
+	// 昏倒的人不必等別人補上最後一擊才出場（使用者回報，2026-12-22）。
+	if( userp(ob) && environment(ob)
+	&&  function_exists("arena_defeat", environment(ob))
+	&&  environment(ob)->arena_defeat(ob, killer) )
+	    return 1;
 	ob->unconcious();
 	ob->supplement_stat("gin", ob->query_attr("dex"));
 	ob->supplement_stat("kee", ob->query_attr("con"));
