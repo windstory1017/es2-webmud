@@ -143,7 +143,7 @@ def test_unique_blade_and_gear():
 def test_event_daemon():
     d = read(MUD / 'daemon/misc/pingyang_war_d.c')
     assert '#define FOUND_CHANCE    67' in d
-    assert '#define WAR_LIMIT       1800' in d and '#define LETTER_LIMIT    1800' in d
+    assert '#define WAR_LIMIT       (900 * TICK)' in d and '#define TICK            2' in d and '#define LETTER_LIMIT    1800' in d
     for msg in ['平陽山上號角連聲，一寨接一寨地響了開去。', '公孫一笑朗聲道：封了寨門！敢闖寨就把小命擱在這吧！',
                 '武威軍營外一支響箭破空而起，尖嘯聲拖得老長，久久不散。', '平陽寨突襲武威軍營！',
                 '公孫一笑在轅門前厲聲喝道：定遠奸賊！納命來！', '武威軍營的大軍漫山殺上，要一舉掃平平陽寨！',
