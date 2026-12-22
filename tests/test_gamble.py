@@ -33,7 +33,8 @@ def test_dealer_rules():
     assert 'message("channel:gamble"' in s
     assert '金錢賭坊開業囉！歡迎舊雨新知蒞臨金錢賭坊。' in s
     assert '金錢賭坊由於目前沒有顧客，暫時停業。' in s
-    assert '"本回合由莊家贏。"' in s and '"本回合由" + implode(winners, "、") + "贏。"' in s
+    # 2026-12-22：頻道只公告開業、停業，輸贏不上頻道
+    assert s.count('broadcast("') == 3 and '本回合' not in s
     # 下注時只檢查，開擲時才收錢；斷線的人跳過
     assert 'pay_money(amount * GOLD_VALUE, 1)' in s and 'if( !interactive(who) ) continue;' in s
 
