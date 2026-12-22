@@ -54,8 +54,8 @@ def test_rooms():
 def test_route_from_fork():
     assert exits(MUD / 'd/qiaoyin_east/fork.c')['east'] == '/d/arena/path'
     assert exits(A / 'path.c') == {'west': '/d/qiaoyin_east/fork', 'east': 'slope'}
-    assert exits(A / 'slope.c') == {'west': 'path', 'southup': 'stand'}
-    assert exits(A / 'stand.c') == {'northdown': 'slope'}
+    assert exits(A / 'slope.c') == {'west': 'path', 'camp': 'stand'}
+    assert exits(A / 'stand.c') == {'out': 'slope'}
 
 
 def test_ring_is_closed_4x4():
