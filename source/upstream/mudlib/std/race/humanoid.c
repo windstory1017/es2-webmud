@@ -274,8 +274,16 @@ statistic_destroyed(object ob, mapping flag)
 	ob->heal_stat("sen", ob->query_attr("spi"));
     }
 
-    if( flag["gin"] || flag["kee"] || flag["sen"] )
+    if( flag["gin"] || flag["kee"] || flag["sen"] ) {
+	object killer = ob->last_damage_giver();
+
+	// 比武擂台上重傷昏倒也算落敗，交給擂台處理（使用者回報，2026-12-22）。
+	if( userp(ob) && environment(ob)
+	&&  function_exists("arena_defeat", environment(ob))
+	&&  environment(ob)->arena_defeat(ob, killer ? killer : ob) )
+	    return 1;
 	ob->unconcious();
+    }
 
     return 1;
 }
