@@ -127,9 +127,9 @@ def test_no_death_hook():
     assert 'function_exists("arena_defeat", environment(ob))' in body
     assert 'environment(ob)->arena_defeat(ob, killer)' in body
     # 被打昏也算落敗，立刻出場（使用者回報，2026-12-22）
-    for i in [m.start() for m in __import__('re').finditer(r'if\( flag\["gin"\] \|\| flag\["kee"\] \|\| flag\["sen"\] \)', s)]:
-        u = s[i:s.index('ob->unconcious();', i)]
-        assert 'arena_defeat(ob, killer' in u
+    i = s.index('if( flag["gin"] || flag["kee"] || flag["sen"] )')
+    u = s[i:s.index('ob->unconcious();', i)]
+    assert 'environment(ob)->arena_defeat(ob, killer)' in u
     h = read(A / 'ring.h')
     assert 'int arena_defeat(object ob, object killer)' in h and 'add_action("do_quit", "quit");' in h
 
