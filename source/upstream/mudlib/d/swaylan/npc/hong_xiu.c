@@ -6,7 +6,8 @@
 //   ● 開出豹子時押大、押小都輸；總點、單骰照賠。
 //   ● 賭注從錢莊存款（bank_account）扣，贏的錢也存回存款，不動身上的錢（使用者指示，2026-12-22）。
 //   ● 掀盅那一刻才同時收錢與付錢：斷線、下線或存款不夠付所有門的人跳過，不收錢。
-//   ● 紅袖說的話只有跟她對話的人看得到；搖盅、掀盅全場看得到。
+//   ● 紅袖回客官的話只有本人看得到；下注提醒、下好離手、搖盅、掀盅與這一把贏錢的人全場看得到
+//     （使用者指示，2026-12-23）；誰輸了、押中哪幾門、存款餘額只有本人看得到。
 //   ● gamble 頻道只公告開業、停業，以及開出豹子與押中的人。
 
 #include <ansi.h>
@@ -66,15 +67,10 @@ void init()
 
 // ───────────── 說話與公告 ─────────────
 
-// 紅袖說的話只有對話的人看得到（使用者指示，2026-12-22），所以不用 say 指令。
+// 紅袖回客官的話只有本人看得到（使用者指示，2026-12-22），所以不用 say 指令。
 private void talk(object who, string msg)
 {
     if( objectp(who) ) tell_object(who, name() + "說道﹕" + HIG + msg + "\n" NOR);
-}
-
-private void talk_bettors(string msg)
-{
-    foreach(object who in order) talk(who, msg);
 }
 
 // 搖盅、掀盅：賭坊裡的人都看得到；押了注先離開的人也另外看到。
@@ -86,6 +82,12 @@ private void show(string msg)
     if( room ) tell_room(room, msg);
     foreach(object who in order)
         if( objectp(who) && environment(who) != room ) tell_object(who, msg);
+}
+
+// 下注提醒與下好離手是對全場說的（使用者指示，2026-12-23）。
+private void announce(string msg)
+{
+    show("說道﹕" + HIG + msg + NOR);
 }
 
 private void broadcast(string msg)
@@ -224,7 +226,7 @@ int do_bet(string arg)
     if( bets[me] ) {
         foreach(mixed *b in bets[me]) {
             if( b[0] == gate[0] ) {
-                talk(me, b[2] == gate[1] ? "這一門客官已經押過了，買定離手。"
+                talk(me, b[2] == gate[1] ? "這一門客官已經押過了，下好離手。"
                     : gate[1] + "跟" + b[2] + "是同一門，客官已經押過了。");
                 return 1;
             }
@@ -260,7 +262,7 @@ int do_bet(string arg)
             in_business = 1;
             broadcast("如意賭坊開業囉！歡迎舊雨新知蒞臨如意賭坊。");
         }
-        talk(me, "好！客官先請，稍等片刻就開盅。");
+        announce("有客官下注了，還有哪位要押的趕緊，片刻之後就開盅！");
         call_out("last_call", JOIN_SECONDS - 10);
         call_out("shake", JOIN_SECONDS);
     } else
@@ -270,7 +272,7 @@ int do_bet(string arg)
 
 void last_call()
 {
-    if( !rolling ) talk_bettors("就要開盅了，要加押的趕緊！");
+    if( !rolling ) announce("就要開盅了，還沒下注的趕緊！");
 }
 
 // ───────────── 開盅 ─────────────
@@ -297,7 +299,7 @@ void shake()
         return;
     }
     rolling = 1;
-    talk_bettors("買定離手！");
+    announce("下好離手！");
     show("扣緊骰盅搖了一陣，往桌上重重一放。");
     call_out("open_cup", TICK);
 }
@@ -315,8 +317,19 @@ private string result_name(int *d)
     return chinese_number(sum) + "點，" + (sum >= 11 ? "大" : "小");
 }
 
-// 結算一位客官：傳回他靠豹子贏得的兩數（給頻道公告用）。
-private int settle(object who, int *d)
+// 全場看得到誰贏了多少，輸的人不公開；本人已經看到自己的明細，不再重複。押注後離開的人也看得到。
+private void show_winner(object who, int net)
+{
+    object room = environment();
+    string msg = show_name(who) + "贏了" + chinese_number(net) + "兩黃金。\n";
+
+    if( room ) tell_room(room, msg, ({ who }));
+    foreach(object ob in order)
+        if( objectp(ob) && ob != who && environment(ob) != room ) tell_object(ob, msg);
+}
+
+// 結算一位客官：傳回 ({ 淨輸贏, 靠豹子贏得的兩數 })，都是兩數。
+private int *settle(object who, int *d)
 {
     int net = 0, back = 0, by_triple = 0, n;
 
@@ -339,7 +352,7 @@ private int settle(object who, int *d)
     if( back ) who->add("bank_account", back * GOLD_VALUE);
     who->save();
     tell_object(who, "你在錢莊的存款還有" + BALANCE_CMD->money_string(who->query("bank_account")) + "。\n");
-    return by_triple;
+    return ({ net, by_triple });
 }
 
 // 從錢莊存款收錢；存款不夠傳回 0。
@@ -354,7 +367,8 @@ private int collect(object who, int amount)
 void open_cup()
 {
     object *players = ({});
-    int *d, won;
+    int *d;
+    mapping result = ([]);
     string *winners = ({});
 
     drop_gone();
@@ -378,9 +392,12 @@ void open_cup()
     board = board[0..BOARD_SIZE - 1];
 
     foreach(object who in players) {
-        won = settle(who, d);
-        if( won ) winners += ({ show_name(who) + "押中，贏得" + chinese_number(won) + "兩黃金" });
+        result[who] = settle(who, d);
+        if( result[who][1] )
+            winners += ({ show_name(who) + "押中，贏得" + chinese_number(result[who][1]) + "兩黃金" });
     }
+    foreach(object who in players)
+        if( result[who][0] > 0 ) show_winner(who, result[who][0]);
     if( d[0] == d[2] )
         broadcast("如意賭坊開出豹子，三個" + chinese_number(d[0]) + "！"
             + (sizeof(winners) ? implode(winners, "；") + "。" : ""));
