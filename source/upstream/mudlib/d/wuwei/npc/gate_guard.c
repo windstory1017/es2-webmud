@@ -4,6 +4,7 @@
 #include "/d/wuwei/wuwei.h"
 
 inherit F_SOLDIER;
+#include "/d/pingyang/war_npc.h"   // 「平陽密函」事件：分身提升、NPC 之間只打暈（docs/AREA_PINGYANG.md）
 
 void create()
 {
@@ -20,6 +21,7 @@ void create()
         (: command, "emote 持槍而立，目光冷硬地掃過來往行人。" :),
     }));
     set_power("C");
+    PINGYANG_WAR_BOOST;
     setup();
     carry_object("/d/npc/obj/helmet")->wear();
     carry_object("/d/npc/obj/leather_armor")->wear();
