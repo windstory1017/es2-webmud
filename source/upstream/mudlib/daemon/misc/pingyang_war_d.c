@@ -92,7 +92,7 @@ static object *side_ww = ({});  // 武威軍營這一邊還在場上的人
 static string *fallen = ({});   // 這一場已經廣播過倒下的有名號人物（檔名）
 static object *clones = ({});   // 事件生出來的人（收尾時收走）
 static mixed *held = ({});      // 收進後台的原本 NPC：({ 物件, 原本的房間 })
-static mixed *groups = ({});    // 丙線武威的三人一組
+static mixed *groups = ({});    // 武威編隊：乙線每格四人一組、丙線三人一組
 static object neutral;          // 丙線隨軍上山、兩邊都不打的姜長纓
 static mapping pending;         // 正要生出來的分身要套用的等級與強度
 static function *jobs = ({});   // 排隊中的生人工作：一次生太多人會超過單次執行量上限，分批做
@@ -303,9 +303,24 @@ void work()
     if( sizeof(jobs) ) call_out("work", 0);
 }
 
-private void spawn_drilled(string file, int level, string power, string side, string room, int sk, int leader)
+// 乙線武威：每格一名校尉帶三名巡營士兵編成一隊（50 A，武威槍法），校尉交戰時布陣。
+// 工作照順序做，校尉先生出來，同一格的士兵再編進他的隊伍。
+private void yi_member(string room, int leader)
 {
-    drill_wuwei(spawn(file, level, power, side, room), sk, leader);
+    object ob, lead;
+
+    ob = spawn(WWN + (leader ? "captain" : "soldier"), 50, "A", "ww", room);
+    if( !objectp(ob) ) return;
+    drill_wuwei(ob, 120, leader);
+    if( leader ) { groups += ({ ({ ob }) }); return; }
+    foreach(mixed *grp in groups) {
+        if( !sizeof(grp) || !objectp(lead = grp[0]) || environment(lead) != environment(ob) ) continue;
+        lead->add_team_member(ob);
+        ob->set_leader(lead);
+        groups -= ({ grp });
+        groups += ({ grp + ({ ob }) });
+        return;
+    }
 }
 
 private void replace_one(object ob, string room, string to, int named, int gold)
@@ -503,6 +518,7 @@ void start_yi()
 
     if( phase != "signal" ) return;
     begin_war("yi", 0);
+    groups = ({});
     shout(HIR, "武威軍營戰鼓齊鳴，全營官兵披甲執槍，立即武裝備戰！");
 
     // 武威：有名號的三位 65 S；16 格每格一名校尉、三名巡營士兵（50 A，武威槍法）；原本的官兵照常算人數。
@@ -511,8 +527,8 @@ void start_yi()
     job((: replace, WW "recruit", WWN "lu_zhaoyuan", 65, "S", "ww", 0 :));
     foreach(room in CAMP_ROOMS) {
         object r;
-        job((: spawn_drilled, WWN "captain", 50, "A", "ww", WW + room, 120, 1 :));
-        for( i = 0; i < 3; i++ ) job((: spawn_drilled, WWN "soldier", 50, "A", "ww", WW + room, 120, 0 :));
+        job((: yi_member, WW + room, 1 :));
+        for( i = 0; i < 3; i++ ) job((: yi_member, WW + room, 0 :));
         if( catch(r = load_object(WW + room)) || !objectp(r) ) continue;
         foreach(ob in all_inventory(r))
             if( !userp(ob) && living(ob) && member_array(ob, clones) == -1
@@ -740,7 +756,7 @@ private void act(object ob)
     if( stringp(d = step_dir(ob)) ) "/cmds/std/go"->main(ob, d);
 }
 
-// 擺陣：丙線校尉交戰時偶爾布陣（由 tick 另外呼叫，避免在 act() 裡用指令）。
+// 擺陣：乙線、丙線校尉交戰時偶爾布陣（由 tick 另外呼叫，避免在 act() 裡用指令）。
 private void tactics()
 {
     foreach(mixed *grp in groups) {
@@ -757,7 +773,7 @@ void tick()
     side_py -= ({ 0 });
     side_ww -= ({ 0 });
     foreach(object ob in side_py + side_ww) if( objectp(ob) ) act(ob);
-    if( phase == "bing" ) tactics();
+    if( phase == "yi" || phase == "bing" ) tactics();
     if( objectp(neutral) && phase == "bing" ) {
         object lead = 0;
         foreach(object o in side_ww) if( objectp(o) && base_name(o) == WWN "tsung_dingyuan" ) lead = o;

@@ -5,6 +5,7 @@
 inherit F_FIGHTER;
 inherit F_BANDIT;   // 土匪檔：預設主動攻擊，殺死的軍人得到戰場功勳
 #include "/d/pingyang/war_npc.h"
+#include "/d/pingyang/pozhen.h"
 
 void create()
 {
@@ -18,6 +19,7 @@ void create()
     set("long", "一個身穿戰襖的刀斧手，腰板挺得筆直，手中的環首刀刀尖微微下垂，一看便知是在軍中操練過的。\n");
     set_power("A");
     PINGYANG_WAR_BOOST;
+    PINGYANG_POZHEN(({ "blade", "secondhand blade", "twohanded blade" }));
     setup();
     carry_object("/d/pingyang/npc/obj/war_coat")->wear();
     carry_object("/d/pingyang/npc/obj/ring_blade")->wield();

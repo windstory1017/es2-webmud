@@ -182,3 +182,27 @@ def test_web_map():
         if base not in vec:
             continue
         assert (b['x'] - a['x'], b['y'] - a['y']) == vec[base], (e['from'], d, e['to'])
+
+
+def test_pozhen_arms():
+    """破陣兵技：刀、槍、斧通用；只配給平陽寨的十種人（使用者同意名單，2026-12-22）。"""
+    sk = read(MUD / 'daemon/skill/pozhen-arms.c')
+    assert 'art_id    = "pozhen-arms"' in sk
+    for u in ('"blade"', '"twohanded pike"', '"twohanded axe"', '"secondhand blade"'):
+        assert u in sk
+    assert (MUD / 'docs/help/pozhen-arms.txt').exists()
+    assert (ROOT / 'docs/martial_arts/平陽寨_破陣兵技.md').exists()
+    users = {'bandit', 'robber', 'fierce_bandit', 'evil_bandit', 'vanguard', 'axeman', 'lackey',
+             'jen_ching_fei', 'kuo_lieh', 'tsao_shou_yi'}
+    for f in (P / 'npc').glob('*.c'):
+        assert ('PINGYANG_POZHEN(' in read(f)) == (f.stem in users), f.stem
+
+
+def test_feng_tzu_yen_sky_sect():
+    """封子硯：玄天派、會施展玄天劍訣的四種絕招、身法一流，綽號瘋子燕。"""
+    t = read(P / 'npc/feng_tzu_yen.c')
+    assert 'set("custom_faction", "scholar.sky")' in t
+    assert 'set("nickname", "瘋子燕")' in t
+    for a in ('hold', 'kee-break', 'gin-break', 'sen-break'):
+        assert f'perform sword:{a}' in t
+    assert 'longsword")->wield()' in t

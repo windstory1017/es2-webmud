@@ -6,6 +6,7 @@
 inherit F_FIGHTER;
 inherit F_BANDIT;   // 土匪檔：預設主動攻擊，殺死的軍人得到戰場功勳
 #include "/d/pingyang/war_npc.h"
+#include "/d/pingyang/pozhen.h"
 
 void create()
 {
@@ -22,6 +23,7 @@ void create()
     set("long", "郭烈一身鎖子甲，頭戴虎頭鐵盔，滿臉虯髯，一雙眼睛紅得像要噴出火來。當年他在陣前一刀砍斷了帥旗，只說了一句：「這旗不配讓弟兄們替它送命。」\n");
     set_power("S");
     PINGYANG_WAR_BOOST;
+    PINGYANG_POZHEN(({ "blade" }));
     setup();
     carry_object("/d/pingyang/npc/obj/chain_armor")->wear();
     carry_object("/d/pingyang/npc/obj/tiger_helm")->wear();

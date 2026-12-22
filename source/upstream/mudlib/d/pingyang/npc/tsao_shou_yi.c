@@ -5,6 +5,7 @@
 inherit F_FIGHTER;
 inherit F_BANDIT;   // 土匪檔：殺死的軍人得到戰場功勳（不主動攻擊，見下方 attitude）
 #include "/d/pingyang/war_npc.h"
+#include "/d/pingyang/pozhen.h"
 
 void create()
 {
@@ -25,6 +26,7 @@ void create()
     }));
     set_power("A");
     PINGYANG_WAR_BOOST;
+    PINGYANG_POZHEN(({ "pike", "twohanded pike" }));
     setup();
     carry_object("/d/pingyang/npc/obj/war_coat")->wear();
     carry_object("/d/pingyang/npc/obj/steel_pike")->wield("twohanded pike");
