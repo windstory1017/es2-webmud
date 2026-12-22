@@ -2,7 +2,7 @@
 
 > 使用者討論與決定：2026-12-22（ES2 專案「設計賭場比大小玩法」）。
 > 程式：`source/upstream/mudlib/d/swaylan/gambling_house.c`（房間）、`d/swaylan/npc/hong_xiu.c`（莊家）、
-> `d/swaylan/obj/gamble_table.c`（賭桌）。說明檔：`help gamble`。測試：`tests/test_gamble_big_small.py`。
+> `d/swaylan/obj/gamble_table.c`（賭桌）。說明檔：`help gamble2`。測試：`tests/test_gamble_big_small.py`。
 
 ## 位置與人物
 

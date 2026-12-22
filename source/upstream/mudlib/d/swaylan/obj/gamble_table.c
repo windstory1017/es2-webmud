@@ -27,6 +27,6 @@ varargs string long(int raw)
   豹子五　　　bet 10 for 555　　　111 到 666，一賠一百八十
   總點五　　　bet 10 for 5　　　　3 到 18，賠率看點數
   單骰五　　　bet 10 for 05　　　 01 到 06，出現幾顆賠幾倍
-開出豹子時，押大押小都算輸。總點的賠率見賭坊的說明 (help gamble)。
+開出豹子時，押大押小都算輸。總點的賠率見賭坊的說明 (help gamble2)。
 RULE;
 }

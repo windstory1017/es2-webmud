@@ -54,7 +54,7 @@ def test_gamble_channel():
 
 
 def test_help():
-    h = read(MUD / 'docs/help/gamble.txt')
+    h = read(MUD / 'docs/help/gamble1.txt')
     assert 'bet <兩數>' in h and 'tune gamble' in h
 
 
@@ -71,7 +71,7 @@ def test_duel():
     assert 'away_duelists()' in s and '"替你"' in s
     # 付款滿一百兩付金元寶
     assert '#define SYCEE_OB        "/obj/money/sycee"' in s
-    h = read(MUD / 'docs/help/gamble.txt')
+    h = read(MUD / 'docs/help/gamble1.txt')
     assert 'gamble <兩數> with <對象>' in h and 'for 莊' in h and '金元寶' in h
 
 

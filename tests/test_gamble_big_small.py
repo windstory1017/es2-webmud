@@ -40,7 +40,7 @@ def test_dealer_speaks_privately():
 
 
 def test_help():
-    h = (MUD / 'docs/help/gamble.txt').read_text(encoding='utf-8')
+    h = (MUD / 'docs/help/gamble2.txt').read_text(encoding='utf-8')
     for cmd in ('for big', 'for small', 'for same', 'for 555', 'for 5 ', 'for 05'):
         assert 'bet 10 ' + cmd in h, cmd
     width = lambda l: sum(2 if ord(c) > 0x2000 else 1 for c in l)

@@ -2,7 +2,7 @@
 
 > 使用者討論與決定：2026-12-19（ES2 專案「在遊戲裡做十八仔骰子遊戲」）。
 > 程式：`source/upstream/mudlib/d/qiaoyin/gamble.c`（房間）、`d/qiaoyin/npc/gamer.c`（莊家）。
-> 說明檔：`help gamble`（`docs/help/gamble.txt`）。測試：`tests/test_gamble.py`。
+> 說明檔：`help gamble1`（`docs/help/gamble1.txt`；`help gamble` 是兩家賭坊的目錄）。測試：`tests/test_gamble.py`。
 
 ## 位置與開路
 
