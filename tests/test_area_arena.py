@@ -127,8 +127,7 @@ def test_no_death_hook():
     assert 'function_exists("arena_defeat", environment(ob))' in body
     assert 'environment(ob)->arena_defeat(ob, killer)' in body
     # 被打昏也算落敗，立刻出場（使用者回報，2026-12-22）
-    i = s.index('if( flag["gin"] || flag["kee"] || flag["sen"] )')
-    u = s[i:s.index('ob->unconcious();', i)]
+    u = s[s.index('// Unconcious'):s.index('ob->unconcious();')]
     assert 'environment(ob)->arena_defeat(ob, killer)' in u
     h = read(A / 'ring.h')
     assert 'int arena_defeat(object ob, object killer)' in h and 'add_action("do_quit", "quit");' in h
