@@ -22,7 +22,7 @@
 #include <ansi.h>
 
 #define TICK            2
-#define WAR_LIMIT       1800    // 開戰後 30 分鐘沒打完就收兵
+#define WAR_LIMIT       (900 * TICK)    // 開戰後 900 tick（30 分鐘）沒打完就收兵（使用者指示，2026-12-22）
 #define LETTER_LIMIT    1800    // 密函 30 分鐘沒交出去就失效
 #define DRUM_LIMIT      1800    // 丙線軍鼓擺出來 30 分鐘沒人敲就撤
 #define FOUND_CHANCE    67      // get 密函被發現的機率（%）
@@ -54,9 +54,6 @@
 // 武威軍營參戰的一般官兵（原強度、算人數）；有名號的三位另外提升。
 #define WW_SOLDIER ({ "gate_guard", "soldier", "captain" })
 #define WW_NAMED ({ "tsung_dingyuan", "fan_tieshan", "lu_zhaoyuan" })
-
-// 每人醒來再戰的次數上限：第 MAX_FALLS 次倒下就躺到戰事結束，不再算人數。
-#define MAX_FALLS 3
 
 // 有名號的人倒下時的全頻廣播（被殺死或被打暈出局都算）。
 #define DOWN_MSG ([ \
@@ -93,8 +90,6 @@ static int drums;               // 軍鼓敲了幾通
 static object *side_py = ({});  // 平陽寨這一邊還在場上的人（昏倒的也算，醒來再戰）
 static object *side_ww = ({});  // 武威軍營這一邊還在場上的人
 static string *fallen = ({});   // 這一場已經廣播過倒下的有名號人物（檔名）
-static mapping falls = ([]);    // 每個參戰者這一場倒下幾次
-static object *spent = ({});    // 倒下滿 MAX_FALLS 次、躺到戰事結束的人（已從兩邊除名）
 static object *clones = ({});   // 事件生出來的人（收尾時收走）
 static mixed *held = ({});      // 收進後台的原本 NPC：({ 物件, 原本的房間 })
 static mixed *groups = ({});    // 丙線武威的三人一組
@@ -206,27 +201,12 @@ void on_faint(object ob)
 {
     if( !is_participant(ob) ) return;
     announce_down(ob);
-    falls[ob]++;
-    if( falls[ob] >= MAX_FALLS ) {
-        side_py -= ({ ob, 0 });
-        side_ww -= ({ ob, 0 });
-        groups = map(groups, (: $1 - ({ $2, 0 }) :), ob);
-        spent += ({ ob });
-    }
     call_out("check_end", 0);
-}
-
-// 倒下滿 MAX_FALLS 次的人：戰事結束前都醒不過來（由掛鉤的 revive() 問）。
-int keep_down(object ob)
-{
-    return objectp(ob) && member_array(ob, spent) != -1
-        && (phase == "jia" || phase == "yi" || phase == "bing");
 }
 
 // 參戰的 NPC 被殺死：從場上除名。
 void on_death(object ob)
 {
-    spent -= ({ ob, 0 });
     if( !is_participant(ob) ) return;
     side_py -= ({ ob, 0 });
     side_ww -= ({ ob, 0 });
@@ -797,7 +777,8 @@ int check_end()
     if( sizeof(jobs) ) return 0;     // 人還沒生完
     side_py -= ({ 0 });
     side_ww -= ({ 0 });
-    // 歸零：這一邊的人全都倒在地上。昏倒的人時間到會醒來再戰，倒下滿 MAX_FALLS 次的已經除名。
+    // 歸零：這一邊的人全都倒在地上（被玩家殺掉的已經除名）。NPC 之間只打暈、醒來再戰，
+    // 光靠 NPC 互打幾乎分不出勝負，要玩家介入才會推動；否則 900 tick 後收兵（使用者指示，2026-12-22）。
     if( !sizeof(filter_array(side_py, (: living :))) ) {
         finish(line + "_py_down");
         return 1;
@@ -844,7 +825,7 @@ void restore_all()
     }
     clones = ({});
     // 留在場上的原本 NPC（例如乙線營裡原本的守兵）：停手、補滿，昏倒的扶起來。
-    foreach(object ob in side_py + side_ww + spent) {
+    foreach(object ob in side_py + side_ww) {
         if( !objectp(ob) || member_array(ob, clones) != -1 ) continue;
         ob->remove_all_enemy();
         ob->remove_all_killer();
@@ -865,8 +846,6 @@ void restore_all()
     side_ww = ({});
     groups = ({});
     fallen = ({});
-    falls = ([]);
-    spent = ({});
     neutral = 0;
     if( objectp(drum) ) destruct(drum);
 }

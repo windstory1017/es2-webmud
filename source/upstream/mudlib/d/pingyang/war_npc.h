@@ -4,7 +4,7 @@
 //   1. create() 裡 setup() 之前呼叫 PINGYANG_WAR_BOOST：事件要生出提升過的分身時，
 //      由事件程式改等級、強度與戰法；平常什麼都不做。
 //   2. 昏倒時通知事件程式（有名號的人第一次倒下要廣播）；NPC 之間用 fight，比試落敗時改成真的昏倒：
-//      只打暈不打死，倒在原地，時間到醒來再戰；同一場倒下滿三次就躺到戰事結束（revive 先問事件程式）。
+//      只打暈不打死，倒在原地，時間到醒來再戰，不限次數。
 #include "/d/pingyang/pingyang.h"
 
 #define PINGYANG_WAR_BOOST  PINGYANG_WAR_D->boost_me(this_object())
@@ -22,16 +22,6 @@ void lose_fight(object opponent)
         return;
     }
     ::lose_fight(opponent);
-}
-
-varargs void revive(int quiet)
-{
-    if( PINGYANG_WAR_D->keep_down(this_object()) ) {
-        remove_call_out("revive");
-        call_out("revive", 10, quiet);
-        return;
-    }
-    ::revive(quiet);
 }
 
 void die()
