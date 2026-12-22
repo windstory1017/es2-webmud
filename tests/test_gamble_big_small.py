@@ -39,6 +39,13 @@ def test_dealer_speaks_privately():
     assert 'command("say' not in NPC and 'message_vision' not in NPC
 
 
+def test_bets_use_bank_deposit():
+    # 使用者指示（2026-12-22）：賭注從錢莊存款扣，贏的錢存回存款，不動身上的錢
+    assert 'who->add("bank_account", -amount * GOLD_VALUE)' in NPC
+    assert 'who->add("bank_account", back * GOLD_VALUE)' in NPC
+    assert 'pay_money' not in NPC and '/obj/money' not in NPC
+
+
 def test_help():
     h = (MUD / 'docs/help/gamble2.txt').read_text(encoding='utf-8')
     for cmd in ('for big', 'for small', 'for same', 'for 555', 'for 5 ', 'for 05'):
