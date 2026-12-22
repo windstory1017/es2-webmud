@@ -17,7 +17,7 @@ LONG
         "southwest" : __DIR__"forest_path",
     ]));
     set("objects", ([
-        __DIR__"npc/deer" : 2,
+        __DIR__"npc/deer" : 3,
     ]));
     set("map/area", "平陽山麓");
     setup();

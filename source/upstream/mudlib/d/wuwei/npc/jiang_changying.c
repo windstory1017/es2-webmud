@@ -7,6 +7,7 @@
 inherit F_VILLAGER;
 inherit F_SOLDIER;   // 官兵：被殺時求援、同伴互助、官府記仇標記（2026-12-17）
 #include "/d/pingyang/war_npc.h"   // 「平陽密函」事件：分身提升、NPC 之間只打暈（docs/AREA_PINGYANG.md）
+#include "/d/wuwei/wuwei_pike.h"   // 平時就配武威槍法
 
 void create()
 {
@@ -21,6 +22,7 @@ void create()
     set("long", "姜長纓是武威軍營的槍術教頭，一桿長槍使了二十年，雙手粗礪得像老樹皮，講話不多，說一句算一句。\n");
     set_power("A");
     PINGYANG_WAR_BOOST;
+    WUWEI_PIKE;
     setup();
     // 會傳授的武功（acquire 要求師父自己會這項技能）。
     foreach(string sk in ({ "wuwei_pike", "wuwei_grapple", "tiger_array" }))

@@ -270,17 +270,12 @@ private void give_gold(object ob, int amount)
     if( !gold->move(ob) ) destruct(gold);
 }
 
-// 武威的官兵用武威槍法；校尉另會虎賁陣訣。
-private void drill_wuwei(object ob, int lv, int leader)
+// 武威槍法平時就有（d/wuwei/wuwei_pike.h）；帶隊的校尉另外學虎賁陣訣，等級同槍法。
+private void drill_wuwei(object ob, int leader)
 {
-    if( !objectp(ob) ) return;
-    ob->set_skill("wuwei_pike", lv);
-    ob->map_skill("twohanded pike", "wuwei_pike");
-    ob->map_skill("parry", "wuwei_pike");
-    if( leader ) {
-        ob->set_skill("tiger_array", lv);
-        ob->map_skill("strategy", "tiger_array");
-    }
+    if( !objectp(ob) || !leader ) return;
+    ob->set_skill("tiger_array", ob->query_skill("wuwei_pike", 1));
+    ob->map_skill("strategy", "tiger_array");
 }
 
 // 排一件生人的工作；每次 call_out 做幾件，避免一次生幾十個人超過執行量上限。
@@ -311,7 +306,7 @@ private void yi_member(string room, int leader)
 
     ob = spawn(WWN + (leader ? "captain" : "soldier"), 50, "A", "ww", room);
     if( !objectp(ob) ) return;
-    drill_wuwei(ob, 120, leader);
+    drill_wuwei(ob, leader);
     if( leader ) { groups += ({ ({ ob }) }); return; }
     foreach(mixed *grp in groups) {
         if( !sizeof(grp) || !objectp(lead = grp[0]) || environment(lead) != environment(ob) ) continue;
@@ -607,12 +602,12 @@ private void make_group()
 
     lead = spawn(WWN "captain", 0, 0, "ww", PY "scree");
     if( !objectp(lead) ) return;
-    drill_wuwei(lead, 100, 1);
+    drill_wuwei(lead, 1);
     grp = ({ lead });
     for( int j = 0; j < 2; j++ ) {
         m = spawn(WWN "soldier", 0, 0, "ww", PY "scree");
         if( !objectp(m) ) continue;
-        drill_wuwei(m, 90, 0);
+        drill_wuwei(m, 0);
         lead->add_team_member(m);
         m->set_leader(lead);
         grp += ({ m });

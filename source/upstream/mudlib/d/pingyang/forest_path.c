@@ -18,7 +18,7 @@ LONG
     ]));
     set("detail/記號", "刀刻的三橫一豎，有的刻痕已經發黑，有的還露著白生生的木頭，看樣子常有人走這條路。");
     set("objects", ([
-        __DIR__"npc/deer" : 1,
+        __DIR__"npc/deer" : 3,
     ]));
     set("map/area", "平陽山麓");
     setup();

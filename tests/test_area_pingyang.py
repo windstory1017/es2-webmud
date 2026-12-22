@@ -158,7 +158,9 @@ def test_event_daemon():
     # 參戰的 NPC 都掛上事件掛鉤（分身提升、NPC 之間只打暈）
     for f in ['tsung_dingyuan', 'fan_tieshan', 'lu_zhaoyuan', 'jiang_changying', 'captain', 'soldier', 'gate_guard']:
         s = read(MUD / 'd/wuwei/npc' / (f + '.c'))
-        assert '#include "/d/pingyang/war_npc.h"' in s and 'PINGYANG_WAR_BOOST;\n    setup();' in s, f
+        assert '#include "/d/pingyang/war_npc.h"' in s and 'PINGYANG_WAR_BOOST;\n    WUWEI_PIKE;\n    setup();' in s, f
+        # 武威的人平時就配武威槍法（使用者指示，2026-12-22）
+        assert '#include "/d/wuwei/wuwei_pike.h"' in s, f
     assert 'gate_locked()' in read(P / 'gate.c')
     assert 'knock' in read(P / 'obj/war_drum.c') and '(knock)' in read(P / 'obj/war_drum.c')
 
@@ -206,3 +208,10 @@ def test_feng_tzu_yen_sky_sect():
     for a in ('hold', 'kee-break', 'gin-break', 'sen-break'):
         assert f'perform sword:{a}' in t
     assert 'longsword")->wield()' in t
+
+
+def test_deer_three_per_room():
+    """有動物的格子一律三隻同種動物（使用者指示，2026-12-22）。"""
+    for f in rooms():
+        for n in re.findall(r'__DIR__"npc/deer" : (\d+)', read(f)):
+            assert n == '3', f.stem
