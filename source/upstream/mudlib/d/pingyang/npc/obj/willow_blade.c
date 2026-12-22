@@ -1,4 +1,4 @@
-// /d/pingyang/npc/obj/willow_blade.c — 平陽寨的柳葉快刀（三寨主任輕飛）。NEW（設計見 docs/AREA_PINGYANG.md）。
+// /d/pingyang/npc/obj/willow_blade.c — 平陽寨的柳葉刀（三寨主任輕飛）。NEW（設計見 docs/AREA_PINGYANG.md）。
 // 非唯一；握法照「單握 -> 左握 -> 雙握」排列。
 #include <weapon.h>
 
@@ -6,7 +6,7 @@ inherit F_BLADE;
 
 void create()
 {
-    set_name("柳葉快刀", ({ "willow quick blade", "blade" }));
+    set_name("柳葉刀", ({ "willow leaf blade", "blade" }));
     set_weight(3500);
     init_damage(2, 12, 75, 2, "blade", "secondhand blade");
 
