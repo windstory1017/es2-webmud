@@ -366,12 +366,12 @@ private void npc_say(object npc, string msg)
 // 密函
 // ------------------------------------------------------------------
 
-// 軍議堂 get 密函。
-void take_letter(object me, object room)
+// 軍議堂 get 密函。傳回 1 表示這封信已經被動過（到手或被發現），軍議堂要等重置才再放一封。
+int take_letter(object me, object room)
 {
     object feng;
 
-    if( phase != "idle" ) return;
+    if( phase != "idle" ) return 0;
     if( random(100) < FOUND_CHANCE ) {
         if( objectp(feng = present("feng tzu-yen", room)) && living(feng) )
             npc_say(feng, "放下，那不是你該碰的東西。");
@@ -380,18 +380,19 @@ void take_letter(object me, object room)
         message_vision("$N的手才碰到信角，門外已經響起一片刀出鞘的聲音。\n", me);
         call_out("start_jia", 1, me);
         phase = "starting";
-        return;
+        return 1;
     }
     letter = new(PY "obj/secret_letter");
     if( !letter->move(me) ) {
         destruct(letter);
         write("你身上的東西太重，拿不動這封信。\n");
-        return;
+        return 0;
     }
     phase = "letter";
     write("你趁四下無人，悄悄把密函從沙盤底下抽出來，揣進了懷裡。\n");
     remove_call_out("letter_expire");
     call_out("letter_expire", LETTER_LIMIT);
+    return 1;
 }
 
 void letter_expire()

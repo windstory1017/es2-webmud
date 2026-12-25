@@ -215,3 +215,11 @@ def test_deer_three_per_room():
     for f in rooms():
         for n in re.findall(r'__DIR__"npc/deer" : (\d+)', read(f)):
             assert n == '3', f.stem
+
+
+def test_one_letter_per_reset():
+    """密函每次軍議堂重置只有一封（使用者指示，2026-12-24）。"""
+    r = read(P / 'war_room.c')
+    assert 'delete_temp("letter_taken")' in r and 'set_temp("letter_taken", 1)' in r
+    d = read(MUD / 'daemon/misc/pingyang_war_d.c')
+    assert 'int take_letter(object me, object room)' in d
