@@ -31,12 +31,23 @@ void table_hint(object me)
     tell_object(me, CYN "你心頭一凜：平陽寨這是要傾巢而出，直取武威軍營！\n" NOR);
 }
 
+// 密函每次房間重置（reborn）只有一封（使用者指示，2026-12-24）：有人伸手去拿過
+// （不論到手或被發現），就要等下次重置才會再有一封。
+#define GONE_MSG "沙盤底下空空的，那封信早已不知被誰收走了。"
+
+void reset()
+{
+    ::reset();
+    delete_temp("letter_taken");
+}
+
 varargs string look_letter(mixed unused)
 {
     object me = this_player();
 
     if( !objectp(me) || !me->query_temp("pingyang/saw_table") )
         return "你沒看見什麼信。";
+    if( query_temp("letter_taken") ) return GONE_MSG;
     if( !PINGYANG_WAR_D->letter_available() )
         return "沙盤底下空空的，什麼也沒有。";
     return "沙盤一角壓著一封火漆封口的信，信就壓在沙盤底下，伸手便取得到 (get)。";
@@ -48,6 +59,10 @@ int do_get(string arg)
 
     if( !arg || (arg != "密函" && arg != "信" && arg != "letter") ) return 0;
     if( !me->query_temp("pingyang/saw_table") ) return 0;
+    if( query_temp("letter_taken") ) {
+        write(GONE_MSG "\n");
+        return 1;
+    }
     if( !PINGYANG_WAR_D->letter_available() ) {
         write("沙盤底下空空的，什麼也沒有。\n");
         return 1;
@@ -56,7 +71,7 @@ int do_get(string arg)
         write("你現在騰不出手來。\n");
         return 1;
     }
-    PINGYANG_WAR_D->take_letter(me, this_object());
+    if( PINGYANG_WAR_D->take_letter(me, this_object()) ) set_temp("letter_taken", 1);
     return 1;
 }
 
