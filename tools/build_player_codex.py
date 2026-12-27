@@ -46,6 +46,12 @@ POOL_ZH = {'gin': '精', 'kee': '氣', 'sen': '神'}
 BASIC_SKILLS = {'force', 'dodge', 'parry', 'unarmed', 'sword', 'blade', 'staff', 'axe', 'dagger', 'pike', 'whip',
                 'blunt', 'needle', 'throwing', 'spells', 'magic', 'literate', 'kee anatomy', 'backstab',
                 'archaic attainment', 'mysticism', 'sneak', 'strategy'}
+# 基本技能的排列：同一種兵刃的主手、左手、雙手技能排在一起（使用者指示，2026-12-27）；沒寫到的排最後
+WEAPON_SKILLS = ['sword', 'blade', 'axe', 'dagger', 'pike', 'staff', 'blunt', 'needle', 'whip']
+BASIC_ORDER = (['force', 'dodge', 'parry', 'unarmed']
+               + [h + w for w in WEAPON_SKILLS for h in ('', 'secondhand ', 'twohanded ')]
+               + ['throwing', 'spells', 'magic', 'strategy', 'backstab', 'sneak', 'kee anatomy', 'literate',
+                  'archaic attainment', 'mysticism'])
 # 沒有師父傳授、靠自己動手就練得起來的技能（例如釣魚），也列進圖鑑
 PRACTICE_SKILLS = {'halieutics'}
 # 未實裝的技能：玩家還學不到，列在「其他」並標「尚未開放」，不歸進門派（使用者指示，2026-12-27）。
@@ -832,9 +838,11 @@ def main(out):
             'factions': facs, 'excl': excl, 'soon': c in unavailable, 'moves': moves, 'help': help_doc.get(c),
         })
     # 單一門派的武功依門派排在前面，各派共通的基本功夫與書上學得到的放後面。
+    basic_order = {ids[c]: i for i, c in enumerate(BASIC_ORDER) if c in ids}
     fac_order = {f['id']: i for i, f in enumerate(factions)}
     out_skills.sort(key=lambda s: (s['basic'] or len(s['factions']) != 1, fac_order.get((s['factions'] or [''])[0], 99),
-                                   s['basic'], not s['excl'], s['cat'], s['name']))
+                                   s['basic'], basic_order.get(s['id'], 99) if s['basic'] else 0,
+                                   not s['excl'], s['cat'], s['name']))
 
     basic_ids = {k['id'] for k in out_skills if k['basic']}
     out_factions = []
