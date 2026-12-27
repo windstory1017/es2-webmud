@@ -6,6 +6,7 @@ docs/LEGACY_ROOM_NPC_COMPENDIUM.md）；職業、等級、強度、門派、行�
 舊站區域：八寶樓；房間：頂樓。
 */
 inherit "/custom/legacy_npc/legacy_npc";
+inherit "/d/baobao/npc/baobao_merit";   // 殺死的軍人得到戰場功勳（使用者指示，2026-12-27）
 
 void create()
 {
@@ -23,6 +24,7 @@ void create()
     set("custom_faction", "fighter.snow");   // 雪吟莊（docs/martial_arts/門派武功對照表.md）
     set_skill("six-dao-sword", 195);   // 六陰絕識劍（左手劍法，設計見 docs/martial_arts/左手劍法_六陰絕識劍.md）
     map_skill("secondhand sword", "six-dao-sword");
+    set("attitude", "peaceful");   // 不主動攻擊
     set_power("S");
     setup();
     carry_object("/obj/area/obj/longsword")->wield();   // 長劍（右手）

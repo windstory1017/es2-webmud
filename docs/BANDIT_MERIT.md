@@ -69,5 +69,16 @@ inherit F_BANDIT;                   // 土匪檔：預設主動攻擊，殺死�
 | 公孫歸 | `/d/lee/npc/gong_sun_gui` | 70 | 600 | 700 |
 | 司馬強 | `/d/lee/npc/si_ma_chiang` | 70 | 500 | 700 |
 | 西門智 | `/d/lee/npc/hsi_men_chih` | 70 | 1000 | 700 |
+| 司馬雷 | `/d/baobao/npc/si_ma_lei` | 60 | 無 | 480 |
+| 崇白虎 | `/d/baobao/npc/chung_bai_hu` | 50 | 無 | 300 |
+| 馬鍾聖 | `/d/baobao/npc/ma_zhong_shen` | 30 | 無 | 60 |
+| 公孫微 | `/d/baobao/npc/gong_sun_wei` | 45 | 無 | 225 |
+| 白魚 | `/d/baobao/npc/bai_yu` | 50 | 無 | 300 |
+| 施鈺 | `/d/baobao/npc/shih_yu` | 30 | 無 | 60 |
+| 歐陽芝 | `/d/baobao/npc/ou_yang_zhi` | 30 | 無 | 60 |
+| 軒轅劍月 | `/d/baobao/npc/xun_yuan_jian_yue` | 65 | 無 | 585 |
+
+八寶樓八人（使用者指示，2026-12-27）不是土匪，只借用同一個公式：繼承 `/d/baobao/npc/baobao_merit.c`
+（它再繼承土匪檔），不先偷襲，主動攻擊與否維持原樣。司馬雷另掛官兵檔，盜賊殺他照樣得黑道聲望。
 
 主動攻擊另見 `docs/AGGRESSIVE_NPC.md`（統一改用 `set("attitude", "aggressive")`）。

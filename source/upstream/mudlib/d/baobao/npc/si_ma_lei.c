@@ -6,6 +6,7 @@ docs/LEGACY_ROOM_NPC_COMPENDIUM.md）；職業、等級、強度、門派、行�
 舊站區域：八寶樓；房間：—。
 */
 inherit "/custom/legacy_npc/legacy_soldier";   // 舊站 NPC＋官兵檔：被殺時求援、同伴互助、官府記仇標記（2026-12-17）
+inherit "/d/baobao/npc/baobao_merit";   // 殺死的軍人得到戰場功勳（使用者指示，2026-12-27）
 
 void create()
 {
@@ -38,4 +39,11 @@ void init()
     delete("vendetta_mark");
     ::init();
     set("vendetta_mark", mark);
+}
+
+// 被殺時兩邊都算：官兵檔給盜賊黑道聲望，土匪檔給軍人戰場功勳（使用者指示，2026-12-27）。
+void killed_by(object killer, object corpse)
+{
+    legacy_soldier::killed_by(killer, corpse);
+    baobao_merit::killed_by(killer, corpse);
 }
