@@ -11,6 +11,7 @@ inherit F_CLEAN_UP;
 #define DOIT_COUNTDOWN          DELAY_COUNTDOWN + 3
 
 #define QUICK_RATE              80      // 瑯夷派快 b：成功率是慢 b 的 80%
+#define QUICK_DAMAGE            70      // 瑯夷派快 b：傷害加成是慢 b 的 70%
 
 int do_backstab(object, object);
 int halt_backstab(object me);
@@ -122,7 +123,7 @@ int main(object me, string arg)
 
 int do_backstab(object victim, object me)
 {
-    int countdown, ability, defend, bonus, n;
+    int countdown, ability, defend, bonus, dmg, n;
 
     if( !me ) return 0;
 
@@ -194,7 +195,11 @@ int do_backstab(object victim, object me)
         bonus = 10 + me->query_skill("backstab")
                 + 2 * me->query_skill("killerhood");
 
-        me->add_temp("apply/damage", bonus/2);
+        // 瑯夷派快 b 的傷害加成打七折，命中加成不變（使用者定案，2026-12-27）。
+        dmg = bonus / 2;
+        if( me->query_temp("backstab_quick") ) dmg = dmg * QUICK_DAMAGE / 100;
+
+        me->add_temp("apply/damage", dmg);
         me->add_temp("apply/attack", bonus);
         me->attack(victim);
         if( random(victim->query_ability("defense"))
@@ -206,7 +211,7 @@ int do_backstab(object victim, object me)
             me->attack(victim);
             me->attack(victim);
         }
-        me->add_temp("apply/damage", - bonus/2);
+        me->add_temp("apply/damage", - dmg);
         me->add_temp("apply/attack", - bonus);
 
         victim->kill_ob(me);
@@ -290,8 +295,8 @@ void caught_backstab(object me, object victim)
 }
 
 // 瑯夷派快 b（使用者定案，2026-12-16）：一次判斷就出手，成功率是慢 b 的 80%
-// （照慢 b 依序擲靠近、到背後兩關，兩關都過再擲 80%）；成功時的命中、傷害、
-// 殺手本能追擊、經驗與重大惡行都照慢 b；失敗照慢 b 第二關失敗（停頓 3、對方反擊）。
+// （照慢 b 依序擲靠近、到背後兩關，兩關都過再擲 80%）；成功時傷害加成是慢 b 的 70%，
+// 命中、殺手本能追擊、經驗與重大惡行都照慢 b；失敗照慢 b 第二關失敗（停頓 3、對方反擊）。
 int quick_backstab(object me, object victim)
 {
     int ability, defend;

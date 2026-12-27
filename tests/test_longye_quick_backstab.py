@@ -11,6 +11,9 @@ def read(rel):
 def test_quick_backstab_rules():
     s = read('cmds/std/backstab.c')
     assert '#define QUICK_RATE              80' in s
+    assert '#define QUICK_DAMAGE            70' in s
+    assert 'if( me->query_temp("backstab_quick") ) dmg = dmg * QUICK_DAMAGE / 100;' in s
+    assert 'me->add_temp("apply/damage", - dmg);' in s
     assert 'me->skill_mapped("force") == "longyeforce"' in s and 'me->query_temp("longyeforce/darkpower")' in s
     body = s[s.index('int quick_backstab(object me, object victim)\n{'):]
     assert 'random(100) >= QUICK_RATE' in body and 'caught_backstab(me, victim);' in body
