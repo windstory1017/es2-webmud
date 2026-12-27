@@ -10,11 +10,13 @@ inherit F_CLEAN_UP;
 #define ENGAGE_COUNTDOWN        DELAY_COUNTDOWN + 2
 #define DOIT_COUNTDOWN          DELAY_COUNTDOWN + 3
 
-#define QUICK_RATE              80      // 瑯夷派快 b：成功率是慢 b 的 80%
+#define QUICK_RATE              120     // 瑯夷派快 b：成功率是慢 b 的 1.2 倍
+#define QUICK_DAMAGE            70      // 瑯夷派快 b：傷害加成是慢 b 的 70%
 
 int do_backstab(object, object);
 int halt_backstab(object me);
 void caught_backstab(object me, object victim);
+int unseen_chance(object victim, int ability);
 int quick_backstab(object me, object victim);
 int can_quick_backstab(object me);
 
@@ -36,7 +38,7 @@ int main(object me, string arg)
     // 戰鬥中原則上不能偷襲；只有運起鷹爪功的人，在下面檢查完目標之後
     // 交給鷹爪功處理戰中快速背刺（隱教，使用者同意，2026-12-16，
     // docs/martial_arts/隱教_門派設計.md）。其他人照舊。
-    // 瑯夷派快 b 的條件都成立時，戰鬥中也能出手（使用者定案，2026-12-17）。
+    // 瑯夷派快 b 的條件都成立時，戰鬥中也能出手，不脫離戰鬥（使用者定案，2026-12-17）。
     if( me->is_fighting() && me->skill_mapped("unarmed") != "eagle claw"
     &&  !can_quick_backstab(me) )
         return notify_fail("你已經在戰鬥中了。\n");
@@ -108,9 +110,9 @@ int main(object me, string arg)
     me->set_temp("pending/hidden", 0);
     write(gender_self(me) + "開始不動聲色地從" + victim->name() + "背後慢慢靠近 ... 。\n");
 
-    // 瑯夷派快 b：內功運瑯夷派內功、身在夜遊神之境、正凝神戒備時，不必慢慢靠近，
-    // 下指令就判斷、就出手；戰鬥中也能用（使用者定案，2026-12-16、2026-12-17，
-    // docs/martial_arts/瑯夷派_快速背刺.md）。
+    // 瑯夷派快 b：戰鬥中，內功運瑯夷派內功、身在夜遊神之境、正凝神戒備時，不必慢慢靠近，
+    // 下指令就判斷、就出手。非戰鬥中一律走下面的一般背刺，成功率不打折
+    // （使用者定案，2026-12-27，docs/martial_arts/瑯夷派_快速背刺.md）。
     if( can_quick_backstab(me) )
         return quick_backstab(me, victim);
 
@@ -122,7 +124,7 @@ int main(object me, string arg)
 
 int do_backstab(object victim, object me)
 {
-    int countdown, ability, defend, bonus, n;
+    int countdown, ability, defend, bonus, dmg, n;
 
     if( !me ) return 0;
 
@@ -194,7 +196,11 @@ int do_backstab(object victim, object me)
         bonus = 10 + me->query_skill("backstab")
                 + 2 * me->query_skill("killerhood");
 
-        me->add_temp("apply/damage", bonus/2);
+        // 瑯夷派快 b 的傷害加成打七折，命中加成不變（使用者定案，2026-12-27）。
+        dmg = bonus / 2;
+        if( me->query_temp("backstab_quick") ) dmg = dmg * QUICK_DAMAGE / 100;
+
+        me->add_temp("apply/damage", dmg);
         me->add_temp("apply/attack", bonus);
         me->attack(victim);
         if( random(victim->query_ability("defense"))
@@ -206,7 +212,7 @@ int do_backstab(object victim, object me)
             me->attack(victim);
             me->attack(victim);
         }
-        me->add_temp("apply/damage", - bonus/2);
+        me->add_temp("apply/damage", - dmg);
         me->add_temp("apply/attack", - bonus);
 
         victim->kill_ob(me);
@@ -289,31 +295,40 @@ void caught_backstab(object me, object victim)
     me->gain_score("mortal sin", 1);
 }
 
-// 瑯夷派快 b（使用者定案，2026-12-16）：一次判斷就出手，成功率是慢 b 的 80%
-// （照慢 b 依序擲靠近、到背後兩關，兩關都過再擲 80%）；成功時的命中、傷害、
-// 殺手本能追擊、經驗與重大惡行都照慢 b；失敗照慢 b 第二關失敗（停頓 3、對方反擊）。
+// 能力 ability 不被 victim 察覺的機率（萬分之幾），
+// 等同於 警覺性 + random(精) <= ability 的機率。
+int unseen_chance(object victim, int ability)
+{
+    int gin, pass;
+
+    if( !living(victim) ) return 10000;
+    gin = victim->query_stat("gin");
+    if( gin < 1 ) gin = 1;
+    pass = ability - victim->query_ability("awarness") + 1;
+    if( pass <= 0 ) return 0;
+    if( pass >= gin ) return 10000;
+    return 10000 * pass / gin;
+}
+
+// 瑯夷派快 b（使用者定案，2026-12-16；2026-12-27 改成功率與傷害）：一次判斷就出手，
+// 成功率是慢 b（靠近、到背後兩關都過）的 1.2 倍，最高十成；成功時傷害加成是慢 b 的 70%，
+// 命中、殺手本能追擊、經驗與重大惡行都照慢 b；失敗照慢 b 第二關失敗（停頓 3、對方反擊）。
 int quick_backstab(object me, object victim)
 {
-    int ability, defend;
+    int base, near, chance, roll;
 
-    // 第一關：靠近。
-    ability = 3 * (me->query_attr("dex") + me->query_skill("backstab"));
-    defend = victim->query_ability("awarness")
-             + random(victim->query_stat("gin"));
-    if( living(victim) && defend > ability ) {
+    base = me->query_attr("dex") + me->query_skill("backstab");
+    near = unseen_chance(victim, 3 * base);
+    chance = near * unseen_chance(victim, 2 * base) / 10000 * QUICK_RATE / 100;
+
+    roll = random(10000);
+    if( roll >= chance ) {
+        // 靠近了才被發現，照慢 b 給第一關的經驗。
+        if( roll < near ) me->improve_skill("backstab", random(me->query_attr("cor")));
         caught_backstab(me, victim);
         return 1;
     }
     me->improve_skill("backstab", random(me->query_attr("cor")));
-
-    // 第二關：到背後；再乘上 80% 的成功率。
-    ability = 2 * (me->query_attr("dex") + me->query_skill("backstab"));
-    defend = victim->query_ability("awarness")
-             + random(victim->query_stat("gin"));
-    if( living(victim) && (defend > ability || random(100) >= QUICK_RATE) ) {
-        caught_backstab(me, victim);
-        return 1;
-    }
 
     tell_object(me, CYN "\n" + gender_self(me) + "成功地來到" + victim->name() + "的背後，準備動手了 ...\n" NOR);
     me->improve_skill("backstab", random(me->query_attr("int")));
@@ -330,11 +345,12 @@ int quick_backstab(object me, object victim)
     return 1;
 }
 
-// 瑯夷派快 b 的條件（使用者定案，2026-12-17）：內功運瑯夷派內功、身在夜遊神之境、
-// 正凝神戒備（concentrate）。
+// 瑯夷派快 b 的條件（使用者定案，2026-12-27）：正在戰鬥中、內功運瑯夷派內功、
+// 身在夜遊神之境、正凝神戒備（concentrate）。
 int can_quick_backstab(object me)
 {
     return objectp(me)
+        && me->is_fighting()
         && me->skill_mapped("force") == "longyeforce"
         && me->query_temp("longyeforce/darkpower")
         && mapp(me->query_condition("concentrate"));

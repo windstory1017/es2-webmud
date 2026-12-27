@@ -12,6 +12,7 @@ inherit "/std/martial_art";
 #define SOAR_LEVEL  120     // 搏空之勢
 #define SOAR_COST   80      // 精、氣、神各 80（使用者定案，2026-12-16）
 #define QB_FATIGUE  3       // 戰中背刺每次疲勞 +3
+#define QB_RATE     120     // 戰中背刺成功率是原本判斷的 1.2 倍（使用者定案，2026-12-27）
 #define QB_MAX_FAT  50      // 疲勞高於 50 不能用
 #define QB_BUSY     2       // 失敗自身停頓 2 回合（對手不反擊，使用者定案 2026-12-16）
 
@@ -146,9 +147,10 @@ int perform_action(object me, string act, object target)
 // ------------------------------------------------------------------
 // 戰中快速背刺（俗稱快 b，使用者定案，2026-12-16）。
 // 條件：鷹爪功在徒手、移形換影同時在內功與閃躲、空手、正在和目標交手、疲勞不高於 50。
-// 只擲一次被發現：2 × (身法 + 背刺技能) 對上 對手警覺性 + random(對手目前的精)。
+// 只擲一次被發現：2 × (身法 + 背刺技能) 對上 對手警覺性 + random(對手目前的精)，
+// 不被發現的機率再乘 1.2，最高十成（使用者定案，2026-12-27）。
 // 失敗：自身停頓 3 回合，對手不反擊。
-// 成功：一擊（攻擊 + bonus×3/4、傷害 + bonus×3/8，命中與傷害都只比原本背刺小降 1/4，使用者定案 2026-12-16；bonus = 10 + 背刺 + 2 × 殺手本能）；
+// 成功：一擊（攻擊 + bonus×3/4；傷害是原本背刺加成 bonus/2 的七折，使用者定案 2026-12-27；bonus = 10 + 背刺 + 2 × 殺手本能）；
 //       random(對手防守能力) < 殺手本能 時再追兩擊，加成相同。
 // 不給背刺、殺手本能經驗，也不算重大惡行。
 // backstab.c 在呼叫前已檢查過：不忙碌、目標在場且是人物、可以戰鬥、背刺已 enable。
@@ -165,7 +167,7 @@ int can_combat_backstab(object me)
 
 int combat_backstab(object me, object victim)
 {
-    int ability, defend, bonus, atk, dmg, kh;
+    int gin, chance, bonus, atk, dmg, kh;
 
     if( !can_combat_backstab(me) )
         return notify_fail("你得同時運起鷹爪功與移形換影﹐才能在纏鬥中閃身偷襲。\n");
@@ -179,9 +181,15 @@ int combat_backstab(object me, object victim)
 
     me->supplement_stat("fatigue", QB_FATIGUE);
 
-    ability = 2 * (me->query_attr("dex") + me->query_skill("backstab"));
-    defend  = victim->query_ability("awarness") + random(victim->query_stat("gin"));
-    if( defend > ability ) {
+    // 不被發現的機率（萬分之幾）：警覺性 + random(精) <= 2 × (身法 + 背刺技能)。
+    gin = victim->query_stat("gin");
+    if( gin < 1 ) gin = 1;
+    chance = 2 * (me->query_attr("dex") + me->query_skill("backstab"))
+             - victim->query_ability("awarness") + 1;
+    if( chance <= 0 ) chance = 0;
+    else if( chance >= gin ) chance = 10000;
+    else chance = 10000 * chance / gin;
+    if( random(10000) >= chance * QB_RATE / 100 ) {
         message_vision(HIY "\n$N發現$n在$P背後想偷施暗算！\n" NOR, victim, me);
         tell_object(me, HIR "\n糟糕！被發現了！\n\n" NOR);
         me->start_busy(QB_BUSY);
@@ -195,7 +203,7 @@ int combat_backstab(object me, object victim)
     kh = me->query_skill("killerhood");
     bonus = 10 + me->query_skill("backstab") + 2 * kh;
     atk = bonus * 3 / 4;
-    dmg = bonus * 3 / 8;
+    dmg = bonus / 2 * 70 / 100;
 
     me->add_temp("apply/attack", atk);
     me->add_temp("apply/damage", dmg);
