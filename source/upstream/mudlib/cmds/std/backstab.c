@@ -106,7 +106,7 @@ int main(object me, string arg)
     }
 
     me->set_temp("pending/hidden", 0);
-    write("你開始不動聲色地從" + victim->name() + "背後慢慢靠近 ... 。\n\n");
+    write("你開始不動聲色地從" + victim->name() + "背後慢慢靠近 ... 。\n");
 
     // 瑯夷派快 b：內功運瑯夷派內功、身在夜遊神之境、正凝神戒備時，不必慢慢靠近，
     // 下指令就判斷、就出手；戰鬥中也能用（使用者定案，2026-12-16、2026-12-17，
@@ -152,7 +152,8 @@ int do_backstab(object victim, object me)
                  + random(victim->query_stat("gin"));
 
         if( living(victim) && defend > ability ) {
-            write("你被發現了！\n");
+            tell_object(me, victim->name() + "發現" + gender_self(me) + "偷摸到"
+                + gender_pronoun(victim) + "的背後，兇狠地瞪了" + gender_self(me) + "一眼。\n");
             victim->catch_backstab(me);
             return 0;
         }
