@@ -148,7 +148,7 @@ int perform_action(object me, string act, object target)
 // 條件：鷹爪功在徒手、移形換影同時在內功與閃躲、空手、正在和目標交手、疲勞不高於 50。
 // 只擲一次被發現：2 × (身法 + 背刺技能) 對上 對手警覺性 + random(對手目前的精)。
 // 失敗：自身停頓 3 回合，對手不反擊。
-// 成功：一擊（攻擊 + bonus×3/4、傷害 + bonus×3/8，命中與傷害都只比原本背刺小降 1/4，使用者定案 2026-12-16；bonus = 10 + 背刺 + 2 × 殺手本能）；
+// 成功：一擊（攻擊 + bonus×3/4；傷害是原本背刺加成 bonus/2 的七折，使用者定案 2026-12-27；bonus = 10 + 背刺 + 2 × 殺手本能）；
 //       random(對手防守能力) < 殺手本能 時再追兩擊，加成相同。
 // 不給背刺、殺手本能經驗，也不算重大惡行。
 // backstab.c 在呼叫前已檢查過：不忙碌、目標在場且是人物、可以戰鬥、背刺已 enable。
@@ -195,7 +195,7 @@ int combat_backstab(object me, object victim)
     kh = me->query_skill("killerhood");
     bonus = 10 + me->query_skill("backstab") + 2 * kh;
     atk = bonus * 3 / 4;
-    dmg = bonus * 3 / 8;
+    dmg = bonus / 2 * 70 / 100;
 
     me->add_temp("apply/attack", atk);
     me->add_temp("apply/damage", dmg);
