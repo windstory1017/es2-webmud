@@ -73,3 +73,11 @@ def test_every_documented_skill_is_classified(codex):
     known = {s['code']: s['name'] for s in mod.bc.collect()['skills']}
     missing = [c for c in mod.load_help() if c not in skip and known.get(c, mod.bc.zh(c)) not in names]
     assert missing == []
+
+
+def test_offhand_basic_skill_follows_main_hand(codex):
+    _, data = codex
+    order = [s['name'] for s in data['skills'] if s['basic']]
+    for main, off in (('劍術', '左手劍術'), ('刀法', '左手刀法'), ('斧術', '左手斧術'), ('錐法', '左手錐法'),
+                      ('單手槍法', '左手槍法'), ('杖法', '左手杖法'), ('鎚法', '左手鎚法'), ('針術', '左手針術')):
+        assert order.index(off) == order.index(main) + 1
