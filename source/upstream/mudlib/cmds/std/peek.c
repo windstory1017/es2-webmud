@@ -1,6 +1,6 @@
 // peek.c：偷窺伎倆。NEW
 // 設計：docs/PEEK.md（依舊站 peek 重製）
-//   盜賊專用。看出同一處的玩家或 NPC 身上帶了哪些東西，不限穿戴中的。
+//   盜賊專用。看出同一處的玩家或 NPC 身上帶了哪些東西，裝備著的與沒裝備的各隨機看到幾件。
 
 #include <ansi.h>
 
@@ -10,14 +10,6 @@ inherit F_CLEAN_UP;
 #define HELP_FILE    "/docs/help/peek.txt"
 
 void create() { seteuid(getuid()); }
-
-// 每次增加的疲勞：手法生疏時 3，熟練後 2，老練後 1。
-int fatigue_cost(int skill)
-{
-    if( skill >= 100 ) return 1;
-    if( skill >= 40 ) return 2;
-    return 3;
-}
 
 // 比照偷襲暗算靠近時的判定：3 × (機敏 + 偷窺伎倆) 對上 警覺 + random(精)。
 // 對方昏迷不醒時一定看得到。
@@ -34,12 +26,30 @@ int worth_learning(object victim)
     return living(victim) && !victim->query("training_dummy") && !victim->query("TARGET_STAKE");
 }
 
-string item_line(object ob) { return "　" + ob->short(); }
+// 從一堆東西裡隨機看到幾件（使用者指示，2026-12-27）：有東西就一定看到一件，
+// 其餘每件各有 10 + 偷窺伎倆 / 2 % 的機會看到，伎倆 180 起全部看得到。
+object *glimpse(object *obs, int skill)
+{
+    object *seen, ob;
+
+    if( !sizeof(obs) ) return ({});
+    seen = ({ obs[random(sizeof(obs))] });
+    foreach(ob in obs - seen)
+        if( random(100) < 10 + skill / 2 ) seen += ({ ob });
+    return seen;
+}
+
+// 裝備著的以「Ｖ」標示，和 look、inventory 一致。看到的錢財是整堆，short() 就是全數。
+string item_line(object ob)
+{
+    if( ob->query("equipped") ) return HIY "Ｖ" + ob->short() + NOR;
+    return "　" + ob->short();
+}
 
 int main(object me, string arg)
 {
     object victim, *inv;
-    int learn;
+    int learn, skill;
 
     if( me->query_class() != "thief" && !wizardp(me) )
         return notify_fail("你不是盜賊，不懂得這種窺探他人行囊的門道。\n");
@@ -62,14 +72,14 @@ int main(object me, string arg)
     if( me->query_stat("fatigue") >= me->query_stat_maximum("fatigue") )
         return notify_fail("你累得兩眼發花，實在沒有精神再去窺探別人。\n");
 
-    me->supplement_stat("fatigue", fatigue_cost(me->query_skill(PEEK_SKILL)));
+    // 疲勞每次增加 0 或 1（使用者指示，2026-12-27）。
+    if( random(2) ) me->supplement_stat("fatigue", 1);
     me->start_busy(1);
     learn = worth_learning(victim);
 
     if( !see_through(me, victim) ) {
-        tell_object(me, "你偷偷打量了" + victim->name() + "半天，還是瞧不出"
-            + gender_pronoun(victim) + "身上藏了些什麼。\n");
-        tell_object(victim, me->name() + "賊溜溜的目光在你身上轉來轉去，不知道在打什麼主意。\n");
+        // 對方不會察覺（使用者指示，2026-12-27）。
+        tell_object(me, victim->name() + "似乎警惕心很高，" + gender_self(me) + "甚麼都沒發現。\n");
         if( learn ) me->improve_skill(PEEK_SKILL, random(me->query_attr("cor")) + 1);
         return 1;
     }
@@ -77,9 +87,13 @@ int main(object me, string arg)
     inv = all_inventory(victim);
     if( !sizeof(inv) )
         tell_object(me, "你經過一番觀察，發現" + victim->name() + "身上什麼也沒帶。\n");
-    else
+    else {
+        skill = me->query_skill(PEEK_SKILL);
+        inv = glimpse(filter_array(inv, (: $1->query("equipped") :)), skill)
+            + glimpse(filter_array(inv, (: !$1->query("equipped") :)), skill);
         me->start_more_if_needed("你經過一番觀察，發現" + victim->name() + "身上攜帶這些東西：\n"
             + implode(map_array(inv, (: item_line :)), "\n") + "\n");
+    }
 
     if( learn ) {
         me->improve_skill(PEEK_SKILL, COMBAT_D->int_formula_exp(me));

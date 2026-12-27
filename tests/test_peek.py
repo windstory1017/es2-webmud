@@ -25,3 +25,17 @@ def test_help_file_is_shared_and_listed_in_both_factions():
     for name in ("longye", "yin"):
         text = (MUD / f"docs/help/thief.{name}.txt").read_text(encoding="utf-8")
         assert "相關參考：help peek" in text
+
+
+def test_failed_peek_is_not_noticed_by_target():
+    assert "似乎警惕心很高" in SRC
+    assert "tell_object(victim" not in SRC
+
+
+def test_equipped_and_carried_items_are_each_randomly_glimpsed():
+    assert SRC.count("glimpse(filter_array(inv,") == 2
+    assert "random(100) < 10 + skill / 2" in SRC
+
+
+def test_fatigue_is_zero_or_one():
+    assert 'if( random(2) ) me->supplement_stat("fatigue", 1);' in SRC
