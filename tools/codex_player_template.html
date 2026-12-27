@@ -531,24 +531,25 @@ html.embed .tools { padding-top: 10px; }
     const intro = `<div class="panel affix-intro"><p>下面這些一般武器在產生時（不論在地上或人物身上）會擲一次詞綴：` +
       `普通品 ${c.plain}%、只有前綴 ${c.prefix}%、前綴加後綴 ${c.both}%，要先有前綴才會有後綴。商店賣的一律是普通品。</p>` +
       `<p>有詞綴的武器改叫「前綴＋後綴＋武器種類」，例如 ${sample('黑鋼', '火炎')}；名字的顏色跟著詞綴走。每多一個詞綴，價值變成原本的 1.5 倍。詞綴的加成在裝備這把武器時生效。</p>` +
-      (ws.length ? `<p class="affix-weapons">會出現詞綴的武器：${ws.map(w => itemLink(w.id)).join('、')}</p>` : '') + '</div>';
+      (ws.length ? `<p class="affix-weapons">會出現詞綴的武器：${ws.map(w => ansi(w.name)).join('、')}</p>` : '') + '</div>';
     return `<div class="tools"><input class="search" id="q" type="search" placeholder="搜尋詞綴或效果" value="${esc(state.q)}" aria-label="搜尋">${tools || ''}</div>` +
       intro + `<div class="affix-grid">${tbl(A.prefix, '前綴')}${tbl(A.suffix, '後綴')}</div>`;
   }
   function renderWeapons() {
-    const kinds = Object.keys(D.weaponKinds).filter(k => D.weapons.some(w => w.kind === k));
-    const groups = [['all', '全部', D.weapons.length]].concat(kinds.map(k => [k, D.weaponKinds[k], D.weapons.filter(w => w.kind === k).length]));
+    // 會出詞綴的一般武器不列進武器列表，只在「詞綴」分類寫名稱（使用者指示，2026-12-27）
+    const list = D.weapons.filter(w => !w.affix);
+    const kinds = Object.keys(D.weaponKinds).filter(k => list.some(w => w.kind === k));
+    const groups = [['all', '全部', list.length]].concat(kinds.map(k => [k, D.weaponKinds[k], list.filter(w => w.kind === k).length]));
     if (D.affixes) groups.push(['affix', '詞綴', D.affixes.prefix.length + D.affixes.suffix.length]);
     const cur = state.sub.weapons || 'all';
     if (cur === 'affix') return renderAffixes(subChips('weapons', groups));
-    const rows = D.weapons.filter(w => (cur === 'all' || w.kind === cur) && matches(names(w) + ' ' + Object.values(w.traits).flat().map(t => t[0]).join(' ')))
+    const rows = list.filter(w => (cur === 'all' || w.kind === cur) && matches(names(w) + ' ' + Object.values(w.traits).flat().map(t => t[0]).join(' ')))
       .map(w => row(w.id,
         `<span class="nm">${nameHtml(w)}${flagsHtml(w.flags)}</span><span class="sum">${esc(w.usages.map(u => `${u.skill} ${u.dmg || ''}`).join('・'))}</span><span class="num">${esc(w.value || '')}</span>`,
         () => (w.long ? `<p class="long">${ansi(w.long)}</p>` : '') +
           `<div class="tbl-wrap"><table><thead><tr><th>可用技能</th><th>傷害</th></tr></thead><tbody>` +
           w.usages.map(u => `<tr><td>${esc(u.skill)}</td><td class="v">${esc(u.dmg || '—')}</td></tr>`).join('') + `</tbody></table></div>` +
-          traitTables(w.traits, '武器特性') +
-          (w.affix ? `<p class="hint">這種武器產生時可能帶有詞綴，名稱會變成「前綴＋後綴＋種類」並多出加成，詳見「詞綴」分類。</p>` : '') + commonKv(w)));
+          traitTables(w.traits, '武器特性') + commonKv(w)));
     return listShell(subChips('weapons', groups), rows);
   }
   function renderArmors() {
@@ -1078,7 +1079,7 @@ html.embed .tools { padding-top: 10px; }
     if (item && itemById[item.dataset.item]) {
       closeNpc();
       const x = itemById[item.dataset.item];
-      go(x.tab, { open: x.it.id, sub: Object.assign(state.sub, { [x.tab]: 'all' }) });
+      go(x.tab, { open: x.it.id, sub: Object.assign(state.sub, { [x.tab]: x.it.affix ? 'affix' : 'all' }) });
       return;
     }
     const sk = t.closest('[data-skill]');
