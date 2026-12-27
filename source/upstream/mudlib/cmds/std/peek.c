@@ -114,8 +114,10 @@ int main(object me, string arg)
 
     if( learn ) {
         me->improve_skill(PEEK_SKILL, COMBAT_D->int_formula_exp(me));
-        // 偷窺能力：random(膽識) + 20（使用者指示，2026-12-27）；沿用舊站規則，裝備提升的膽識不算。
-        me->gain_score("peek ability", random(me->query_attr("cor", 1)) + 20);
+        // 偷窺能力：random(膽識) + random(悟性) × 2（使用者指示，2026-12-27）；
+        // 沿用舊站規則，裝備提升的屬性不算。
+        me->gain_score("peek ability", random(me->query_attr("cor", 1))
+            + random(me->query_attr("int", 1)) * 2);
     }
     return 1;
 }
