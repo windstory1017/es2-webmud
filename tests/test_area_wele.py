@@ -113,7 +113,7 @@ def test_skills_and_help():
         assert h.startswith('\x1b[1;33m◎ '), s
     faction = read(MUD / 'docs/help/bonze.wele.txt')
     for s in SKILLS:
-        assert f'help {s}' in faction, s
+        assert 'help ' + s.replace('_', ' ') in faction, s
     chinese = read(MUD / 'data/chinese.o')
     for k, v in {'luohan force': '羅漢降魔功', 'buddha hands': '千葉掌法', 'chi-yung blaze blade': '杞庸火焰刀',
                  'anima staff': '區冥杖法', 'chi-yung steps': '杞庸步法'}.items():

@@ -328,7 +328,7 @@ def test_soldier_wuwei_help_follows_soldier_ber_layout():
         assert head in t and head in b
     for sk in ('powerblow', 'wuwei_pike', 'wuwei_grapple', 'tiger_array', 'iron_wall_steps'):
         assert f'（{sk}）' in t
-        assert f'相關參考：help {sk}' in t
+        assert '相關參考：help ' + sk.replace('_', ' ') in t
         detail = read(MUD / f'docs/help/{sk}.txt')
         for field in ('技能種類：', '學習條件：', '特殊能力：'):
             assert field in detail, (sk, field)
