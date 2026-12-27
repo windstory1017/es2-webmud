@@ -9,6 +9,8 @@ inherit "/custom/legacy_npc/legacy_npc";
 
 void create()
 {
+    object offhand;
+
     seteuid(getuid());
     set_name("佛心", ({ "phoxin" }));
     set("title", "殺手");
@@ -33,5 +35,9 @@ void create()
     carry_object("/d/snowkeep/npc/obj/dark_armor")->wear();   // 闇之絲甲
     carry_object("/d/npc/obj/psakaml")->wear();   // 金剛念珠
     carry_object("/d/snowkeep/npc/obj/cool_iron_dagger")->wield();   // 寒鐵匕首
-    carry_object("/d/snowkeep/npc/obj/wicked_dagger")->wield("secondhand dagger");   // 「雨毒」
+    // 副手的「雨毒」是唯一的一把；還在世上被別人拿著時，佛心重生就改拿第二把寒鐵匕首。
+    offhand = carry_object("/d/snowkeep/npc/obj/wicked_dagger");   // 「雨毒」
+    if( !objectp(offhand) || environment(offhand) != this_object() )
+        offhand = carry_object("/d/snowkeep/npc/obj/cool_iron_dagger");   // 寒鐵匕首
+    if( objectp(offhand) ) offhand->wield("secondhand dagger");
 }
