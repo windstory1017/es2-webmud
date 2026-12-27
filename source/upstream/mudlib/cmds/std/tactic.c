@@ -55,7 +55,7 @@ int help(object me)
 
 兵法要先用 enable 指令選擇，例如
 enable strategy with tiger_array，陣式的名稱與用法可以參考該兵法的說明
-(help tiger_array)。
+(help tiger array)。
 
 HELP
     );

@@ -45,7 +45,7 @@ def test_help_and_chinese():
     assert (ML / "docs/help/mercy_magic.txt").exists()
     assert (ML / "docs/help/longevity_magic.txt").exists()
     adv = _read("docs/help/bonze.adv.txt")
-    assert "help mercy_magic" in adv and "help longevity_magic" in adv
+    assert "help mercy magic" in adv and "help longevity magic" in adv
 
 
 def test_quest_common_rules():

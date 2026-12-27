@@ -17,7 +17,7 @@
 　 特殊能力：
 　 　●light incense：點燃迷羅香，恢復同一處玩家的精、氣、神。
 　 　●pray incense：點香之前祝禱，增進迷羅香法。
-　 相關參考：help incense_magic
+　 相關參考：help incense magic
 
 [1;33m◎ 大悲咒（mercy magic）[0m
 　 技能種類：知識
@@ -25,7 +25,7 @@
 　 任務起始：無慾師太
 　 特殊能力：
 　 　●conjure mercy：恢復對方的精、氣、神與形體，戰鬥中也能連續施展。
-　 相關參考：help mercy_magic
+　 相關參考：help mercy magic
 
 [1;33m◎ 長生禪法（longevity magic）[0m
 　 技能種類：知識
@@ -36,5 +36,5 @@
 　 　●conjure balance：恢復自己與連結對象的精、氣。
 　 　●conjure renew：恢復自己與連結對象的神。
 　 　●conjure peace：讓同一處正在打鬥的人停手。
-　 相關參考：help longevity_magic
+　 相關參考：help longevity magic
 

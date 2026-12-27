@@ -19,7 +19,7 @@
 　 　●conjure gin-remedy、conjure kee-remedy、conjure sen-remedy、
 　 　　　conjure hp-remedy：補精、氣、神、形體。
 　 　●佛化：善想禪法練到相當火候，打坐時有機會進入佛化。
-　 相關參考：help kindness_magic
+　 相關參考：help kindness magic
 
 [1;33m◎ 大日金剛杖法（vajra staff）[0m
 　 技能種類：杖法、招架
@@ -27,7 +27,7 @@
 　 任務起始：無想禪師
 　 特殊能力：
 　 　●金剛護法
-　 相關參考：help vajra_staff
+　 相關參考：help vajra staff
 
 [1;33m◎ 善想禪要（absorption）[0m
 　 技能種類：知識

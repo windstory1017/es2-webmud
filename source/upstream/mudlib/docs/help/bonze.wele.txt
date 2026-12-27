@@ -20,7 +20,7 @@
 　 　●exert luohan-kee：運轉周天，累積羅漢真氣。
 　 　●exert bowl、exert pagoda、exert elephant、exert gate：羅漢四式，
 　 　　　要先在羅漢陣裡領悟。
-　 相關參考：help luohan_force
+　 相關參考：help luohan force
 
 [1;33m◎ 善想禪要（absorption）[0m
 　 技能種類：知識
@@ -39,7 +39,7 @@
 　 任務起始：無念大師
 　 特殊能力：
 　 　●葉底藏花
-　 相關參考：help buddha_hands
+　 相關參考：help buddha hands
 
 [1;33m◎ 杞庸火焰刀（chi-yung blaze blade）[0m
 　 技能種類：刀法
@@ -47,7 +47,7 @@
 　 任務起始：無念大師
 　 特殊能力：
 　 　●業火纏刀
-　 相關參考：help chi-yung_blaze_blade
+　 相關參考：help chi-yung blaze blade
 
 [1;33m◎ 區冥杖法（anima staff）[0m
 　 技能種類：杖法、招架
@@ -55,10 +55,10 @@
 　 任務起始：無念大師
 　 特殊能力：
 　 　●如如不動
-　 相關參考：help anima_staff
+　 相關參考：help anima staff
 
 [1;33m◎ 杞庸步法（chi-yung steps）[0m
 　 技能種類：閃躲
 　 學習條件：白象寺弟子
 　 任務起始：無念大師
-　 相關參考：help chi-yung_steps
+　 相關參考：help chi-yung steps

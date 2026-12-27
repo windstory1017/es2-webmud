@@ -13,4 +13,4 @@
   thunder_hammer   天雷鎚法          sayuensword      水雲劍法
   absorption       善想禪要          killerhood       殺手本能
 
-相關：help skill_help、help classes
+相關：help skill help、help classes
