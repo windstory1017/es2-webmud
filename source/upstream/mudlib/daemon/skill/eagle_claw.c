@@ -189,8 +189,8 @@ int combat_backstab(object me, object victim)
     }
 
     message_vision(HIY "\n$N從$n的背後一躍而出，喝道：「去死吧！"
-            + victim->rank("rude") + "！」\n\n" NOR, me, victim);
-    tell_object(victim, "不妙！你被" + me->name() + "從後面偷襲了！\n");
+            + gender_self(victim) + "這" + victim->rank("rude") + "！」\n\n" NOR, me, victim);
+    tell_object(victim, "不妙！" + gender_self(victim) + "被" + me->name() + "從後面偷襲了！\n");
 
     kh = me->query_skill("killerhood");
     bonus = 10 + me->query_skill("backstab") + 2 * kh;
