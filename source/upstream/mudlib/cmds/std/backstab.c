@@ -159,7 +159,7 @@ int do_backstab(object victim, object me)
         }
 
 
-        tell_object(me, CYN "看起來" + victim->name()
+        tell_object(me, CYN "\n看起來" + victim->name()
                 + "還沒有察覺" + gender_self(me) + "的舉動 ... 。\n" NOR);
         me->set_temp("backstab_countdown", ENGAGE_COUNTDOWN);
         // 偷襲暗算點數（使用者定案，2026-10-19）：對方沒察覺 random(膽識)。
@@ -177,7 +177,7 @@ int do_backstab(object victim, object me)
             me->set_temp("backstab_countdown", DELAY_COUNTDOWN);
             return 1;
         }
-        tell_object(me, CYN + gender_self(me) + "成功地來到" + victim->name() + "的背後，準備動手了 ...\n" NOR);
+        tell_object(me, CYN "\n" + gender_self(me) + "成功地來到" + victim->name() + "的背後，準備動手了 ...\n" NOR);
         // 來到背後 random(悟性)。
         me->improve_skill("backstab", random(me->query_attr("int")));
         me->gain_score("mortal sin", random(10)+1);
@@ -185,8 +185,8 @@ int do_backstab(object victim, object me)
         return 50;
 
     case DOIT_COUNTDOWN:
-        message_vision(HIY "$N從$n的背後一躍而出，喝道：「去死吧！"
-                + victim->rank("rude") + "！」\n" NOR, me, victim);
+        message_vision(HIY "\n$N從$n的背後一躍而出，喝道：「去死吧！"
+                + victim->rank("rude") + "！」\n\n" NOR, me, victim);
         tell_object(victim, "不妙！" + gender_self(victim) + "被" + me->name() + "從後面偷襲了！\n");
         me->kill_ob(victim);
 
@@ -315,7 +315,7 @@ int quick_backstab(object me, object victim)
         return 1;
     }
 
-    tell_object(me, CYN + gender_self(me) + "成功地來到" + victim->name() + "的背後，準備動手了 ...\n" NOR);
+    tell_object(me, CYN "\n" + gender_self(me) + "成功地來到" + victim->name() + "的背後，準備動手了 ...\n" NOR);
     me->improve_skill("backstab", random(me->query_attr("int")));
     me->gain_score("mortal sin", random(10)+1);
 
