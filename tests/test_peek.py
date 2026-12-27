@@ -32,8 +32,9 @@ def test_failed_peek_is_not_noticed_by_target():
     assert "tell_object(victim" not in SRC
 
 
-def test_equipped_and_carried_items_are_each_randomly_glimpsed():
-    assert SRC.count("glimpse(filter_array(inv,") == 2
+def test_equipped_and_carried_items_are_randomly_glimpsed():
+    assert "n = random(sizeof(obs) + 1);" in SRC
+    assert "obs -= ({ ob });" in SRC
     assert "random(100) < 10 + skill / 2" in SRC
 
 

@@ -26,9 +26,25 @@ int worth_learning(object victim)
     return living(victim) && !victim->query("training_dummy") && !victim->query("TARGET_STAKE");
 }
 
-// 從一堆東西裡隨機看到幾件（使用者指示，2026-12-27）：有東西就一定看到一件，
+// 裝備著的：看到 random(件數 + 1) 件，隨機挑選、不重複（使用者指示，2026-12-27）。
+object *glimpse_equipped(object *obs)
+{
+    object *seen, ob;
+    int n;
+
+    seen = ({});
+    n = random(sizeof(obs) + 1);
+    while( n-- > 0 ) {
+        ob = obs[random(sizeof(obs))];
+        seen += ({ ob });
+        obs -= ({ ob });
+    }
+    return seen;
+}
+
+// 沒裝備的：從中隨機看到幾件（使用者同意，2026-12-27）：有東西就一定看到一件，
 // 其餘每件各有 10 + 偷窺伎倆 / 2 % 的機會看到，伎倆 180 起全部看得到。
-object *glimpse(object *obs, int skill)
+object *glimpse_carried(object *obs, int skill)
 {
     object *seen, ob;
 
@@ -89,9 +105,12 @@ int main(object me, string arg)
         tell_object(me, "你經過一番觀察，發現" + victim->name() + "身上什麼也沒帶。\n");
     else {
         skill = me->query_skill(PEEK_SKILL);
-        inv = glimpse(filter_array(inv, (: $1->query("equipped") :)), skill)
-            + glimpse(filter_array(inv, (: !$1->query("equipped") :)), skill);
-        me->start_more_if_needed("你經過一番觀察，發現" + victim->name() + "身上攜帶這些東西：\n"
+        inv = glimpse_equipped(filter_array(inv, (: $1->query("equipped") :)))
+            + glimpse_carried(filter_array(inv, (: !$1->query("equipped") :)), skill);
+        if( !sizeof(inv) )
+            tell_object(me, "你經過一番觀察，只看出" + victim->name() + "身上帶著東西，卻瞧不清是些什麼。\n");
+        else
+            me->start_more_if_needed("你經過一番觀察，發現" + victim->name() + "身上攜帶這些東西：\n"
             + implode(map_array(inv, (: item_line :)), "\n") + "\n");
     }
 
