@@ -55,3 +55,21 @@ def test_shared_and_basic_skills(codex):
     assert owners('移形換影') == {'隱教'}
     assert owners('大悲咒') == {'寶蓮寺', '天月庵'}
     assert owners('善想禪要') == {'白象寺', '寶蓮寺', '天月庵'}
+
+
+def test_unavailable_skills_are_in_other(codex):
+    mod, data = codex
+    soon = {s['name']: s for s in data['skills'] if s['soon']}
+    assert {'丹道【仙異之術】', '丹道【長生之術】', '六陰絕識劍', '天邪神掌', '傲劍訣'} <= set(soon)
+    in_faction = {i for f in data['factions'] for i in f['skills']}
+    assert [n for n, s in soon.items() if s['id'] in in_faction or s['basic']] == []
+
+
+def test_every_documented_skill_is_classified(codex):
+    """有說明檔的技能：要嘛列在圖鑑，要嘛是解謎武功或寫進 UNLISTED_SKILLS（規則見 docs/PLAYER_CODEX_PLAN.md 第十二節）。"""
+    mod, data = codex
+    names = {s['name'] for s in data['skills']}
+    skip = mod.puzzle_skills() | mod.UNLISTED_SKILLS
+    known = {s['code']: s['name'] for s in mod.bc.collect()['skills']}
+    missing = [c for c in mod.load_help() if c not in skip and known.get(c, mod.bc.zh(c)) not in names]
+    assert missing == []

@@ -48,8 +48,14 @@ BASIC_SKILLS = {'force', 'dodge', 'parry', 'unarmed', 'sword', 'blade', 'staff',
                 'archaic attainment', 'mysticism', 'sneak', 'strategy'}
 # 沒有師父傳授、靠自己動手就練得起來的技能（例如釣魚），也列進圖鑑
 PRACTICE_SKILLS = {'halieutics'}
-# 師父的傳授清單上有名字、其實不肯教也還沒製作的技能（陳維俠的仙異之術、長生之術），做好後從這裡拿掉
-UNAVAILABLE_SKILLS = {'alchemy-magic', 'alchemy-immortality'}
+# 未實裝的技能：玩家還學不到，列在「其他」並標「尚未開放」，不歸進門派（使用者指示，2026-12-27）。
+# 說明檔的學習條件或任務起始寫「尚未開放」的會自動算進來；其他的寫在這裡，開放後拿掉就會照門派歸類。
+UNAVAILABLE_SKILLS = {'alchemy-magic', 'alchemy-immortality',   # 仙異之術、長生之術：陳維俠不肯教，還沒製作
+                      'au-chan sword'}                          # 傲劍訣：古劍派的師父還沒放進地圖
+# 有說明檔、但刻意不列的技能（解謎武功另由門派武功對照表的「解謎」判斷）
+UNLISTED_SKILLS = {'sky_pike', 'soonlight axe', 'uenfon', 'ice-fire axe',   # 任務才學得到的共通武功
+                   'call-god', 'pozhen-arms',                               # 只有 NPC 會
+                   '二轉'}                                                  # 不是技能
 USAGE_ZH = {'force': '內功', 'dodge': '閃躲', 'parry': '招架', 'unarmed': '徒手', 'sword': '劍術', 'blade': '刀法',
             'staff': '杖法', 'axe': '斧術', 'dagger': '錐法', 'pike': '槍法', 'whip': '鞭法', 'blunt': '鎚法',
             'needle': '針術', 'spells': '咒術', 'magic': '法術', 'twohanded sword': '雙握劍術', 'twohanded blade': '雙握刀法',
@@ -238,16 +244,20 @@ def help_faction_skills(help_doc, hidden):
     """門派說明檔（職業.門派.txt）列出的技能：門派名稱（首行「○ 某某資料」）-> [技能代碼]。
 
     入伍就會、走動任務才學得到等沒有師父傳授清單的技能，靠這裡補進圖鑑；
-    解謎武功與標明「尚未開放」的不列。"""
+    解謎武功與未實裝的不列（未實裝的另外列在「其他」）。"""
     out = {}
     for f in sorted(HELP_DIR.glob('*.*.txt')):
         body = re.sub(r'\x1b\[[0-9;]*m', '', bc.read(f))
         title = re.match(r'○\s*(.+?)(?:資料)?\s*$', body.split('\n', 1)[0])
         codes = re.findall(r'^◎\s*.+?（([^）]+)）\s*$', body, re.M)
         codes = [c.strip() for c in codes]
-        out[title.group(1) if title else f.stem] = [c for c in codes if c not in hidden
-                       and '尚未開放' not in help_doc[c]['cond'] + help_doc[c]['start']]
+        out[title.group(1) if title else f.stem] = [c for c in codes if c not in hidden | unavailable_skills(help_doc)]
     return out
+
+
+def unavailable_skills(help_doc):
+    """未實裝的技能：UNAVAILABLE_SKILLS 與說明檔標明「尚未開放」的。"""
+    return UNAVAILABLE_SKILLS | {c for c, h in help_doc.items() if '尚未開放' in h['cond'] + h['start']}
 
 
 def art_info(path):
@@ -570,6 +580,8 @@ def main(out):
             if p in npcs:
                 npc_rooms.setdefault(p, []).append([rid, n if isinstance(n, int) else 1])
     hidden_skills = puzzle_skills()
+    help_doc = load_help()
+    unavailable = unavailable_skills(help_doc)
     extra = {}
     for nid in npc_rooms:
         code = bc.strip_comments(bc.read(ROOT / npcs[nid]['file']))
@@ -578,6 +590,7 @@ def main(out):
         # 會傳授解謎武功的 NPC，拜師本身就是謎題的一部分：整份傳授清單都不公開。
         if any(s in hidden_skills for s in teaches):
             teaches = []
+        teaches = [s for s in teaches if s not in unavailable]
         extra[nid] = {
             'faction': faction_of(code),
             'teaches': teaches,
@@ -616,7 +629,6 @@ def main(out):
     growth = attr_growth_table()
     growth_doc = load_skill_growth()
     spell_doc = load_spells()
-    help_doc = load_help()
     help_skills = help_faction_skills(help_doc, hidden_skills)
     teach_of, book_of = {}, {}
     for nid in npc_rooms:
@@ -655,7 +667,8 @@ def main(out):
     basics = {c for c, s in skill_by_code.items()
               if s.get('file') and (c in BASIC_SKILLS or c.startswith(('secondhand ', 'twohanded ')))}
     listed = {c for codes in help_skills.values() for c in codes}
-    skill_codes = sorted((set(teach_of) | set(book_of) | listed | basics | PRACTICE_SKILLS) - UNAVAILABLE_SKILLS)
+    owned = {c for c, g in growth_doc.items() if g['owner']}   # 技能表寫了歸屬的（例如道士共通的幻劍術）
+    skill_codes = sorted(set(teach_of) | set(book_of) | listed | basics | owned | PRACTICE_SKILLS | unavailable)
     skill_codes = [c for c in skill_codes if c in skill_by_code or bc.zh(c) != c]
     for c in skill_codes:
         nid_of('s', c)
@@ -804,6 +817,8 @@ def main(out):
                 facs = fids
             else:
                 facs, excl = [], owner + '專屬'
+        if c in unavailable:
+            facs, excl = [], ''
         attr_text = gd.get('attrs') or (f'每練到 5 的倍數有機會提升{ATTR_ZH[growth[c]]} 1 點。'
                                         if growth.get(c) in ATTR_ZH else '')
         out_skills.append({
@@ -814,7 +829,7 @@ def main(out):
             'attrs': list(dict.fromkeys(ATTR_ZH.get(a, a) for a in attrs if a in ATTR_ZH)),
             'pools': list(dict.fromkeys(POOL_ZH[p] for p in pools if p in POOL_ZH)),
             'teachers': [ids[t] for t in teachers], 'books': [ids[b] for b in book_of.get(c, []) if b in ids],
-            'factions': facs, 'excl': excl, 'moves': moves, 'help': help_doc.get(c),
+            'factions': facs, 'excl': excl, 'soon': c in unavailable, 'moves': moves, 'help': help_doc.get(c),
         })
     # 單一門派的武功依門派排在前面，各派共通的基本功夫與書上學得到的放後面。
     fac_order = {f['id']: i for i, f in enumerate(factions)}
@@ -828,7 +843,7 @@ def main(out):
         skills = [ids[s] for s in extra[f['master']]['teaches'] if s in ids]
         # 歸屬於本門、但不是掌門親傳的武功（例如竹上經心法由大弟子傳授），以及本門職業專屬的（例如殺手本能）
         skills += [k['id'] for k in out_skills if k['id'] not in skills
-                   and (f['id'] in k['factions'] or k['excl'] == f['cls'] + '專屬')]
+                   and (f['id'] in k['factions'] or f['cls'] in k['excl'].removesuffix('專屬').split('、'))]
         # 各門派不列基本功夫（使用者指示，2026-12-14）
         skills = [k for k in skills if k not in basic_ids]
         out_factions.append({'id': f['id'], 'name': f['name'], 'cls': f['cls'], 'entry': f['entry'], 'intro': f['intro'],

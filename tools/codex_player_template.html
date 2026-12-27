@@ -464,6 +464,7 @@ html.embed .tools { padding-top: 10px; }
   // 右欄：基本技能、某某專屬、門派名稱
   function skillOwner(s) {
     if (s.basic) return '基本技能';
+    if (s.soon) return '尚未開放';
     if (s.excl) return s.excl;
     if (s.factions.length === 1) return facById[s.factions[0]].name;
     return s.factions.map(f => facById[f].name).join('、');
@@ -492,7 +493,7 @@ html.embed .tools { padding-top: 10px; }
           (s.factions.length ? `<dt>門派</dt><dd>${s.factions.map(facLink).join('、')}</dd>` : '') +
           (s.teachers.length ? `<dt>傳授</dt><dd>${s.teachers.map(npcLink).join('、')}</dd>` : '') +
           (s.books.length ? `<dt>書籍</dt><dd>${s.books.map(itemLink).join('、')}</dd>` : '') + `</dl>` + spellTable(s)));
-    return listShell(subChips('skills', groups), rows, '只列出在江湖上找得到師父或書籍的技能；機緣巧合才學得到的武功，留待各位自行探索。');
+    return listShell(subChips('skills', groups), rows, '只列出在江湖上找得到師父或書籍的技能；機緣巧合才學得到的武功，留待各位自行探索。標著「尚未開放」的武學，目前還無從學起。');
   }
 
   // ---------------------------------------------------------------- 武器、防具、物品
