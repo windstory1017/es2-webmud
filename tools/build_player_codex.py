@@ -840,7 +840,7 @@ def main(out):
     # 單一門派的武功依門派排在前面，各派共通的基本功夫與書上學得到的放後面。
     basic_order = {ids[c]: i for i, c in enumerate(BASIC_ORDER) if c in ids}
     fac_order = {f['id']: i for i, f in enumerate(factions)}
-    out_skills.sort(key=lambda s: (s['basic'] or len(s['factions']) != 1, fac_order.get((s['factions'] or [''])[0], 99),
+    out_skills.sort(key=lambda s: (s['basic'] or len(s['factions']) != 1, 99 if s['basic'] else fac_order.get((s['factions'] or [''])[0], 99),
                                    s['basic'], basic_order.get(s['id'], 99) if s['basic'] else 0,
                                    not s['excl'], s['cat'], s['name']))
 
