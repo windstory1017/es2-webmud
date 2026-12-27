@@ -186,7 +186,7 @@ int do_backstab(object victim, object me)
 
     case DOIT_COUNTDOWN:
         message_vision(HIY "\n$N從$n的背後一躍而出，喝道：「去死吧！"
-                + victim->rank("rude") + "！」\n\n" NOR, me, victim);
+                + gender_self(victim) + "這" + victim->rank("rude") + "！」\n\n" NOR, me, victim);
         tell_object(victim, "不妙！" + gender_self(victim) + "被" + me->name() + "從後面偷襲了！\n");
         me->kill_ob(victim);
 
