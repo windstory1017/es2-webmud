@@ -35,7 +35,7 @@
 | 哭笑門 | `fighter.huge` | 說明檔已建（只有青邪杖法；大邪心法等稍後補），設計見 `martial_arts/哭笑門_青邪杖法.md` |
 | 青邪禁衛 | `fighter.7b` | 未製作 |
 
-### 盜賊（thief）　共通指令：peek、concentrate
+### 盜賊（thief）　共通指令：peek（已製作，見 `PEEK.md`）、concentrate
 
 | 門派 | 代碼 | 狀態 |
 |---|---|---|

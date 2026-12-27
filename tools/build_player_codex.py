@@ -53,7 +53,7 @@ BASIC_ORDER = (['force', 'dodge', 'parry', 'unarmed']
                + ['throwing', 'spells', 'magic', 'strategy', 'backstab', 'sneak', 'kee anatomy', 'literate',
                   'archaic attainment', 'mysticism'])
 # 沒有師父傳授、靠自己動手就練得起來的技能（例如釣魚），也列進圖鑑
-PRACTICE_SKILLS = {'halieutics'}
+PRACTICE_SKILLS = {'halieutics', 'peek'}
 # 未實裝的技能：玩家還學不到，列在「其他」並標「尚未開放」，不歸進門派（使用者指示，2026-12-27）。
 # 說明檔的學習條件或任務起始寫「尚未開放」的會自動算進來；其他的寫在這裡，開放後拿掉就會照門派歸類。
 UNAVAILABLE_SKILLS = {'alchemy-magic', 'alchemy-immortality',   # 仙異之術、長生之術：陳維俠不肯教，還沒製作
@@ -370,7 +370,7 @@ def level_calc_data():
         if not (name_m and body_m):
             raise SystemExit(f'升級經驗計算機：{f.name} 的格式變了，請更新 level_calc_data()')
         items = []
-        # 先去掉註解：註解掉的門檻（例如盜賊暫不列入的偷窺能力）不算升級需求
+        # 先去掉註解：註解掉的門檻不算升級需求
         body = bc.strip_comments(body_m.group(1))
         for course, expr in re.findall(r'set_target_score\(\s*"([^"]+)"\s*,(.*?)\);', body, re.S):
             e = re.sub(r'\s+', ' ', expr).strip()
