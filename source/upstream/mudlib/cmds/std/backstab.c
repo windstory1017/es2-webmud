@@ -10,12 +10,13 @@ inherit F_CLEAN_UP;
 #define ENGAGE_COUNTDOWN        DELAY_COUNTDOWN + 2
 #define DOIT_COUNTDOWN          DELAY_COUNTDOWN + 3
 
-#define QUICK_RATE              80      // 瑯夷派快 b：成功率是慢 b 的 80%
+#define QUICK_RATE              120     // 瑯夷派快 b：成功率是慢 b 的 1.2 倍
 #define QUICK_DAMAGE            70      // 瑯夷派快 b：傷害加成是慢 b 的 70%
 
 int do_backstab(object, object);
 int halt_backstab(object me);
 void caught_backstab(object me, object victim);
+int unseen_chance(object victim, int ability);
 int quick_backstab(object me, object victim);
 int can_quick_backstab(object me);
 
@@ -294,31 +295,40 @@ void caught_backstab(object me, object victim)
     me->gain_score("mortal sin", 1);
 }
 
-// 瑯夷派快 b（使用者定案，2026-12-16）：一次判斷就出手，成功率是慢 b 的 80%
-// （照慢 b 依序擲靠近、到背後兩關，兩關都過再擲 80%）；成功時傷害加成是慢 b 的 70%，
+// 能力 ability 不被 victim 察覺的機率（萬分之幾），
+// 等同於 警覺性 + random(精) <= ability 的機率。
+int unseen_chance(object victim, int ability)
+{
+    int gin, pass;
+
+    if( !living(victim) ) return 10000;
+    gin = victim->query_stat("gin");
+    if( gin < 1 ) gin = 1;
+    pass = ability - victim->query_ability("awarness") + 1;
+    if( pass <= 0 ) return 0;
+    if( pass >= gin ) return 10000;
+    return 10000 * pass / gin;
+}
+
+// 瑯夷派快 b（使用者定案，2026-12-16；2026-12-27 改成功率與傷害）：一次判斷就出手，
+// 成功率是慢 b（靠近、到背後兩關都過）的 1.2 倍，最高十成；成功時傷害加成是慢 b 的 70%，
 // 命中、殺手本能追擊、經驗與重大惡行都照慢 b；失敗照慢 b 第二關失敗（停頓 3、對方反擊）。
 int quick_backstab(object me, object victim)
 {
-    int ability, defend;
+    int base, near, chance, roll;
 
-    // 第一關：靠近。
-    ability = 3 * (me->query_attr("dex") + me->query_skill("backstab"));
-    defend = victim->query_ability("awarness")
-             + random(victim->query_stat("gin"));
-    if( living(victim) && defend > ability ) {
+    base = me->query_attr("dex") + me->query_skill("backstab");
+    near = unseen_chance(victim, 3 * base);
+    chance = near * unseen_chance(victim, 2 * base) / 10000 * QUICK_RATE / 100;
+
+    roll = random(10000);
+    if( roll >= chance ) {
+        // 靠近了才被發現，照慢 b 給第一關的經驗。
+        if( roll < near ) me->improve_skill("backstab", random(me->query_attr("cor")));
         caught_backstab(me, victim);
         return 1;
     }
     me->improve_skill("backstab", random(me->query_attr("cor")));
-
-    // 第二關：到背後；再乘上 80% 的成功率。
-    ability = 2 * (me->query_attr("dex") + me->query_skill("backstab"));
-    defend = victim->query_ability("awarness")
-             + random(victim->query_stat("gin"));
-    if( living(victim) && (defend > ability || random(100) >= QUICK_RATE) ) {
-        caught_backstab(me, victim);
-        return 1;
-    }
 
     tell_object(me, CYN "\n" + gender_self(me) + "成功地來到" + victim->name() + "的背後，準備動手了 ...\n" NOR);
     me->improve_skill("backstab", random(me->query_attr("int")));
