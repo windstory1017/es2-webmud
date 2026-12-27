@@ -110,3 +110,26 @@ def test_bandit_backstab_first():
     # 不必練過偷襲暗算（使用者指示，2026-12-17）。
     assert 'query_skill' not in f and 'command("backstab " + ob->query("id"));' in f
     assert 'return this_object()->is_busy() || is_fighting(ob);' in f
+
+
+def test_baobao_npcs_give_merit():
+    # 八寶樓的人物都給戰場功勳，算法同土匪檔，主動攻擊與否維持原樣（使用者指示，2026-12-27）。
+    d = MUD / 'd/baobao/npc'
+    aggressive = {'bai_yu', 'chung_bai_hu', 'ma_zhong_shen', 'si_ma_lei'}
+    peaceful = {'gong_sun_wei', 'ou_yang_zhi', 'shih_yu', 'xun_yuan_jian_yue'}
+    m = read(d / 'baobao_merit.c')
+    assert 'inherit "/feature/npc/bandit.c";' in m
+    assert 'int aggressive_attack(object ob) { return 0; }' in m   # 不先偷襲
+    # 房間裡放的每一位都要有。
+    placed = set()
+    for r in (MUD / 'd/baobao').glob('*.c'):
+        placed |= set(re.findall(r'npc/(\w+)" : 1', read(r)))
+    assert placed == aggressive | peaceful
+    for f in placed:
+        s = read(d / (f + '.c'))
+        assert 'inherit "/d/baobao/npc/baobao_merit";' in s, f
+        assert '"military service"' not in s, f
+        assert f'set("attitude", "{"aggressive" if f in aggressive else "peaceful"}");' in s, f
+    # 司馬雷另掛官兵檔：盜賊的黑道聲望照給。
+    s = read(d / 'si_ma_lei.c')
+    assert 'legacy_soldier::killed_by(killer, corpse);' in s and 'baobao_merit::killed_by(killer, corpse);' in s
