@@ -39,7 +39,7 @@ void create()
                 __DIR__"obj/shovel": 5,
                 "/obj/area/obj/dagger": 10,
                 "/obj/area/obj/shortsword": 5,
-                "/d/npc/obj/large_blade": 10,  // 大刀（使用者指定，2026-10-19）
+                "/obj/area/obj/weirblade": 10,  // 大刀（使用者指定，2026-12-27 改賣這把）；商店賣的不帶詞綴（vendor.c 的 plain_goods）
                 "/d/snow/npc/obj/iron_hammer": 10,  // 鐵鎚（撼山鎚法，2026-11-24）
         ]));
 
