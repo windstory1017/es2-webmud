@@ -19,6 +19,9 @@ def test_level_calc_data_from_class_and_race_daemons():
     assert [i['name'] for i in classes['fighter']['items']] == ['實戰經驗', '武術造詣', '武學之道']
     assert [i['name'] for i in classes['commoner']['items']] == ['江湖歷練']
     assert '偷窺能力' in [i['name'] for i in classes['thief']['items']]
+    # 黑道聲望升 31 級起才需要：(L-30)²×100（使用者指示，2026-12-27）。
+    fame = next(i['expr'] for i in classes['thief']['items'] if i['name'] == '黑道聲望')
+    assert '(L>30?(L-30)*(L-30):0) * 100 ' in fame
     races = {r['id']: r for r in d['races']}
     assert len(races) == 12 and d['races'][0]['id'] == 'human'
     assert races['yaksa']['base'] == 140 and races['yaksa']['caps']['scholar'] == -1
