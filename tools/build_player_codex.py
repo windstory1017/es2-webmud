@@ -45,10 +45,15 @@ POOL_ZH = {'gin': '精', 'kee': '氣', 'sen': '神'}
 # 古文造詣、五行陰陽之學也算基本技能）
 BASIC_SKILLS = {'force', 'dodge', 'parry', 'unarmed', 'sword', 'blade', 'staff', 'axe', 'dagger', 'pike', 'whip',
                 'blunt', 'needle', 'throwing', 'spells', 'magic', 'literate', 'kee anatomy', 'backstab',
-                'archaic attainment', 'mysticism'}
+                'archaic attainment', 'mysticism', 'sneak', 'strategy'}
+# 沒有師父傳授、靠自己動手就練得起來的技能（例如釣魚），也列進圖鑑
+PRACTICE_SKILLS = {'halieutics'}
+# 師父的傳授清單上有名字、其實不肯教也還沒製作的技能（陳維俠的仙異之術、長生之術），做好後從這裡拿掉
+UNAVAILABLE_SKILLS = {'alchemy-magic', 'alchemy-immortality'}
 USAGE_ZH = {'force': '內功', 'dodge': '閃躲', 'parry': '招架', 'unarmed': '徒手', 'sword': '劍術', 'blade': '刀法',
             'staff': '杖法', 'axe': '斧術', 'dagger': '錐法', 'pike': '槍法', 'whip': '鞭法', 'blunt': '鎚法',
-            'needle': '針術', 'spells': '咒術', 'magic': '法術'}
+            'needle': '針術', 'spells': '咒術', 'magic': '法術', 'twohanded sword': '雙握劍術', 'twohanded blade': '雙握刀法',
+            'twohanded staff': '雙握杖法', 'twohanded axe': '雙手斧術', 'twohanded pike': '雙手槍法', 'twohanded blunt': '雙握鎚法'}
 TYPE_ZH = {'martial': '武學', 'magic': '法術', 'spell': '咒術', 'knowledge': '知識', 'skill': '技藝'}
 
 
@@ -226,6 +231,22 @@ def load_help():
                 cur['abilities'][-1] += body.strip()
             elif last in ('kind', 'cond', 'start', 'level', 'gain', 'score'):
                 cur[last] += body.strip()
+    return out
+
+
+def help_faction_skills(help_doc, hidden):
+    """門派說明檔（職業.門派.txt）列出的技能：門派名稱（首行「○ 某某資料」）-> [技能代碼]。
+
+    入伍就會、走動任務才學得到等沒有師父傳授清單的技能，靠這裡補進圖鑑；
+    解謎武功與標明「尚未開放」的不列。"""
+    out = {}
+    for f in sorted(HELP_DIR.glob('*.*.txt')):
+        body = re.sub(r'\x1b\[[0-9;]*m', '', bc.read(f))
+        title = re.match(r'○\s*(.+?)(?:資料)?\s*$', body.split('\n', 1)[0])
+        codes = re.findall(r'^◎\s*.+?（([^）]+)）\s*$', body, re.M)
+        codes = [c.strip() for c in codes]
+        out[title.group(1) if title else f.stem] = [c for c in codes if c not in hidden
+                       and '尚未開放' not in help_doc[c]['cond'] + help_doc[c]['start']]
     return out
 
 
@@ -596,6 +617,7 @@ def main(out):
     growth_doc = load_skill_growth()
     spell_doc = load_spells()
     help_doc = load_help()
+    help_skills = help_faction_skills(help_doc, hidden_skills)
     teach_of, book_of = {}, {}
     for nid in npc_rooms:
         for s in extra[nid]['teaches']:
@@ -629,7 +651,11 @@ def main(out):
         nid_of('n', n)
     for i in sorted(item_src):
         nid_of('i', i)
-    skill_codes = sorted(set(teach_of) | set(book_of))
+    # 基本技能只要有技能檔就列（拿起兵器就能練，不一定有人教）
+    basics = {c for c, s in skill_by_code.items()
+              if s.get('file') and (c in BASIC_SKILLS or c.startswith(('secondhand ', 'twohanded ')))}
+    listed = {c for codes in help_skills.values() for c in codes}
+    skill_codes = sorted((set(teach_of) | set(book_of) | listed | basics | PRACTICE_SKILLS) - UNAVAILABLE_SKILLS)
     skill_codes = [c for c in skill_codes if c in skill_by_code or bc.zh(c) != c]
     for c in skill_codes:
         nid_of('s', c)
@@ -749,6 +775,8 @@ def main(out):
         lin = lineage.get(c)
         teachers = teach_of.get(c, [])
         facs = sorted({out_npcs[ids[t]]['faction'] for t in teachers if out_npcs[ids[t]]['faction']})
+        # 門派說明檔列出的也算那一派的（入伍就會的、別派的人也教的）
+        facs = [f['id'] for f in factions if f['id'] in facs or c in help_skills.get(f['name'], [])]
         cat = (lin[1] if lin else '') or s.get('cat') or ''
         cat = TYPE_ZH.get(cat, cat)
         if cat == '指令技能':
@@ -762,16 +790,18 @@ def main(out):
             # 沒有登記分類的武功：看它能裝在哪一項基本技能上（例如內功）
             usage = skill_usage(s.get('file'))
             cat = USAGE_ZH.get(usage, '') if usage else ''
+        if cat in ('', '其他') and c in help_doc:
+            cat = help_doc[c]['kind']
         gd = growth_doc.get(c, {})
         entry = gd.get('entry') or f'{entry_level(s.get("file"))} 級'
         if re.fullmatch(r'\d+', entry):
             entry += ' 級'
-        # 歸屬：寫門派名稱就歸到那個門派；寫職業名稱則顯示「某某專屬」
+        # 歸屬：寫門派名稱（多派用「、」隔開）就歸到那些門派；寫職業名稱則顯示「某某專屬」
         owner, excl = gd.get('owner', ''), ''
         if owner:
-            fid = next((f['id'] for f in factions if f['name'] == owner), None)
-            if fid:
-                facs = [fid]
+            fids = [f['id'] for f in factions if f['name'] in owner.split('、')]
+            if fids:
+                facs = fids
             else:
                 facs, excl = [], owner + '專屬'
         attr_text = gd.get('attrs') or (f'每練到 5 的倍數有機會提升{ATTR_ZH[growth[c]]} 1 點。'
@@ -796,8 +826,9 @@ def main(out):
     for f in factions:
         masters = [ids[f['master']]]
         skills = [ids[s] for s in extra[f['master']]['teaches'] if s in ids]
-        # 歸屬於本門、但不是掌門親傳的武功（例如竹上經心法由大弟子傳授）
-        skills += [k['id'] for k in out_skills if k['factions'] == [f['id']] and k['id'] not in skills]
+        # 歸屬於本門、但不是掌門親傳的武功（例如竹上經心法由大弟子傳授），以及本門職業專屬的（例如殺手本能）
+        skills += [k['id'] for k in out_skills if k['id'] not in skills
+                   and (f['id'] in k['factions'] or k['excl'] == f['cls'] + '專屬')]
         # 各門派不列基本功夫（使用者指示，2026-12-14）
         skills = [k for k in skills if k not in basic_ids]
         out_factions.append({'id': f['id'], 'name': f['name'], 'cls': f['cls'], 'entry': f['entry'], 'intro': f['intro'],

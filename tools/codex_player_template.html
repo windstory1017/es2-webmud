@@ -91,7 +91,7 @@ nav.tabs button:focus-visible, .chip:focus-visible, .row-head:focus-visible, .li
 .nm { font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
 .nm .en { font-weight: 400; color: var(--muted); font-size: 0.82rem; margin-left: 6px; }
 .sum { color: var(--muted); font-size: 0.88rem; min-width: 0; overflow-wrap: anywhere; }
-.num { text-align: right; font-variant-numeric: tabular-nums; font-size: 0.88rem; color: var(--muted); }
+.num { text-align: right; word-break: keep-all; font-variant-numeric: tabular-nums; font-size: 0.88rem; color: var(--muted); }
 .tag { display: inline-block; font-size: 0.72rem; letter-spacing: 0.04em; padding: 0 6px; border-radius: 3px; margin-left: 6px; vertical-align: 2px; border: 1px solid var(--line); color: var(--muted); font-weight: 500; }
 .tag.seal { border-color: var(--seal); color: var(--seal); background: var(--seal-soft); }
 .tag.gold { border-color: var(--gold); color: var(--gold); }
@@ -466,17 +466,18 @@ html.embed .tools { padding-top: 10px; }
     if (s.basic) return '基本技能';
     if (s.excl) return s.excl;
     if (s.factions.length === 1) return facById[s.factions[0]].name;
-    return s.factions.length ? '多派' : '';
+    return s.factions.map(f => facById[f].name).join('、');
   }
   function renderSkills() {
-    // 本門武功：只有一個門派傳授、而且不是基本技能
-    const own = s => !s.basic && s.factions.length === 1;
-    const facs = D.factions.filter(f => D.skills.some(s => own(s) && s.factions[0] === f.id));
+    // 各門派分類與門派分頁的「門下武功」一致；幾派共有的武功（例如茅山法術）每一派都列
+    const inFac = (f, s) => !s.basic && f.skills.includes(s.id);
+    const own = s => D.factions.some(f => inFac(f, s));
+    const facs = D.factions.filter(f => D.skills.some(s => inFac(f, s)));
     const groups = [['all', '全部', D.skills.length]].concat(
-      facs.map(f => [f.id, f.name, D.skills.filter(s => own(s) && s.factions[0] === f.id).length]),
+      facs.map(f => [f.id, f.name, D.skills.filter(s => inFac(f, s)).length]),
       [['basic', '基本技能', D.skills.filter(s => s.basic).length], ['common', '其他', D.skills.filter(s => !own(s) && !s.basic).length]]);
     const cur = state.sub.skills || 'all';
-    const rows = D.skills.filter(s => (cur === 'all' || (cur === 'basic' ? s.basic : cur === 'common' ? !own(s) && !s.basic : own(s) && s.factions[0] === cur)) &&
+    const rows = D.skills.filter(s => (cur === 'all' || (cur === 'basic' ? s.basic : cur === 'common' ? !own(s) && !s.basic : inFac(facById[cur], s))) &&
         matches([s.name, s.cat, s.desc, s.attrs.join(' '), s.attrText, s.poolText, (s.spells || []).map(x => x.name).join(' '), s.factions.map(f => facById[f].name).join(' ')].join(' ')))
       .map(s => row(s.id,
         `<span class="nm">${esc(s.name)}</span><span class="sum">${esc((s.help ? [skillSummary(s)] : [s.cat, skillSummary(s)]).filter(Boolean).join('・'))}</span><span class="num">${esc(skillOwner(s))}</span>`,
