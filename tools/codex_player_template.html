@@ -92,6 +92,9 @@ nav.tabs button:focus-visible, .chip:focus-visible, .row-head:focus-visible, .li
 .nm .en { font-weight: 400; color: var(--muted); font-size: 0.82rem; margin-left: 6px; }
 .sum { color: var(--muted); font-size: 0.88rem; min-width: 0; overflow-wrap: anywhere; }
 .num { text-align: right; word-break: keep-all; font-variant-numeric: tabular-nums; font-size: 0.88rem; color: var(--muted); }
+/* 技能的門派欄：幾派共有的一派一列，技能名稱在該格垂直置中 */
+.row-head:has(.fac) { align-items: center; }
+.num.fac > span { display: block; white-space: nowrap; }
 .tag { display: inline-block; font-size: 0.72rem; letter-spacing: 0.04em; padding: 0 6px; border-radius: 3px; margin-left: 6px; vertical-align: 2px; border: 1px solid var(--line); color: var(--muted); font-weight: 500; }
 .tag.seal { border-color: var(--seal); color: var(--seal); background: var(--seal-soft); }
 .tag.gold { border-color: var(--gold); color: var(--gold); }
@@ -270,6 +273,9 @@ svg.aov .aov-area:hover rect, svg.aov .aov-area:focus-visible rect { stroke: var
   .side { grid-template-columns: minmax(0, 1fr); }
   .row-head { grid-template-columns: minmax(0, 1fr) auto; }
   .row-head .sum { grid-column: 1 / -1; grid-row: 2; }
+  .row-head .num.fac { grid-column: 2; grid-row: 1 / span 2; }
+  .row-head:has(.fac) .nm { align-self: end; }
+  .row-head:has(.fac) .sum { grid-column: 1; align-self: start; }
 }
 @media (prefers-reduced-motion: no-preference) { .row-head { transition: background 0.12s; } }
 /* 嵌入遊戲網頁的計算機視窗（?embed=calc）：只留計算機分頁，固定深色 */
@@ -461,13 +467,12 @@ html.embed .tools { padding-top: 10px; }
       (s.teachers.length ? `<dt>傳授</dt><dd>${s.teachers.map(npcLink).join('、')}</dd>` : '') +
       (s.books.length ? `<dt>書籍</dt><dd>${s.books.map(itemLink).join('、')}</dd>` : '') + `</dl>`;
   }
-  // 右欄：基本技能、某某專屬、門派名稱
-  function skillOwner(s) {
-    if (s.basic) return '基本技能';
-    if (s.soon) return '尚未開放';
-    if (s.excl) return s.excl;
-    if (s.factions.length === 1) return facById[s.factions[0]].name;
-    return s.factions.map(f => facById[f].name).join('、');
+  // 右欄：基本技能、某某專屬、門派名稱（一項一列）
+  function skillOwners(s) {
+    if (s.basic) return ['基本技能'];
+    if (s.soon) return ['尚未開放'];
+    if (s.excl) return s.excl.replace(/專屬$/, '').split('、').map(c => c + '專屬');
+    return s.factions.map(f => facById[f].name);
   }
   function renderSkills() {
     // 各門派分類與門派分頁的「門下武功」一致；幾派共有的武功（例如茅山法術）每一派都列
@@ -481,7 +486,7 @@ html.embed .tools { padding-top: 10px; }
     const rows = D.skills.filter(s => (cur === 'all' || (cur === 'basic' ? s.basic : cur === 'common' ? !own(s) && !s.basic : inFac(facById[cur], s))) &&
         matches([s.name, s.cat, s.desc, s.attrs.join(' '), s.attrText, s.poolText, (s.spells || []).map(x => x.name).join(' '), s.factions.map(f => facById[f].name).join(' ')].join(' ')))
       .map(s => row(s.id,
-        `<span class="nm">${esc(s.name)}</span><span class="sum">${esc((s.help ? [skillSummary(s)] : [s.cat, skillSummary(s)]).filter(Boolean).join('・'))}</span><span class="num">${esc(skillOwner(s))}</span>`,
+        `<span class="nm">${esc(s.name)}</span><span class="sum">${esc((s.help ? [skillSummary(s)] : [s.cat, skillSummary(s)]).filter(Boolean).join('・'))}</span><span class="num fac">${skillOwners(s).map(o => `<span>${esc(o)}</span>`).join('')}</span>`,
         () => s.help ? helpBody(s) : `<dl class="kv">` +
           (s.cat ? `<dt>分類</dt><dd>${esc(s.cat)}</dd>` : '') +
           (s.desc ? `<dt>說明</dt><dd>${esc(s.desc)}</dd>` : '') + moveList(s) +
