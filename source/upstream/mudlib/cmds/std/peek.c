@@ -114,8 +114,8 @@ int main(object me, string arg)
 
     if( learn ) {
         me->improve_skill(PEEK_SKILL, COMBAT_D->int_formula_exp(me));
-        // 舊站規則：每次得到膽識 ÷ 3 的偷窺能力，裝備提升的膽識不算。
-        me->gain_score("peek ability", me->query_attr("cor", 1) / 3);
+        // 偷窺能力：random(膽識) + 20（使用者指示，2026-12-27）；沿用舊站規則，裝備提升的膽識不算。
+        me->gain_score("peek ability", random(me->query_attr("cor", 1)) + 20);
     }
     return 1;
 }

@@ -16,7 +16,7 @@ def test_hidden_target_cannot_be_peeked():
 
 
 def test_peek_ability_uses_raw_courage():
-    assert 'me->gain_score("peek ability", me->query_attr("cor", 1) / 3);' in SRC
+    assert 'me->gain_score("peek ability", random(me->query_attr("cor", 1)) + 20);' in SRC
 
 
 def test_help_file_is_shared_and_listed_in_both_factions():
