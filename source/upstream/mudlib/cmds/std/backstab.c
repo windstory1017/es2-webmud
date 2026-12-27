@@ -36,7 +36,7 @@ int main(object me, string arg)
     // 戰鬥中原則上不能偷襲；只有運起鷹爪功的人，在下面檢查完目標之後
     // 交給鷹爪功處理戰中快速背刺（隱教，使用者同意，2026-12-16，
     // docs/martial_arts/隱教_門派設計.md）。其他人照舊。
-    // 瑯夷派快 b 的條件都成立時，戰鬥中也能出手（使用者定案，2026-12-17）。
+    // 瑯夷派快 b 的條件都成立時，戰鬥中也能出手，不脫離戰鬥（使用者定案，2026-12-17）。
     if( me->is_fighting() && me->skill_mapped("unarmed") != "eagle claw"
     &&  !can_quick_backstab(me) )
         return notify_fail("你已經在戰鬥中了。\n");
@@ -108,9 +108,9 @@ int main(object me, string arg)
     me->set_temp("pending/hidden", 0);
     write(gender_self(me) + "開始不動聲色地從" + victim->name() + "背後慢慢靠近 ... 。\n");
 
-    // 瑯夷派快 b：內功運瑯夷派內功、身在夜遊神之境、正凝神戒備時，不必慢慢靠近，
-    // 下指令就判斷、就出手；戰鬥中也能用（使用者定案，2026-12-16、2026-12-17，
-    // docs/martial_arts/瑯夷派_快速背刺.md）。
+    // 瑯夷派快 b：戰鬥中，內功運瑯夷派內功、身在夜遊神之境、正凝神戒備時，不必慢慢靠近，
+    // 下指令就判斷、就出手。非戰鬥中一律走下面的一般背刺，成功率不打折
+    // （使用者定案，2026-12-27，docs/martial_arts/瑯夷派_快速背刺.md）。
     if( can_quick_backstab(me) )
         return quick_backstab(me, victim);
 
@@ -330,11 +330,12 @@ int quick_backstab(object me, object victim)
     return 1;
 }
 
-// 瑯夷派快 b 的條件（使用者定案，2026-12-17）：內功運瑯夷派內功、身在夜遊神之境、
-// 正凝神戒備（concentrate）。
+// 瑯夷派快 b 的條件（使用者定案，2026-12-27）：正在戰鬥中、內功運瑯夷派內功、
+// 身在夜遊神之境、正凝神戒備（concentrate）。
 int can_quick_backstab(object me)
 {
     return objectp(me)
+        && me->is_fighting()
         && me->skill_mapped("force") == "longyeforce"
         && me->query_temp("longyeforce/darkpower")
         && mapp(me->query_condition("concentrate"));

@@ -31,6 +31,8 @@ def test_quick_backstab_needs_concentrate_and_works_in_combat():
     s = read('cmds/std/backstab.c')
     cond = s[s.index('int can_quick_backstab(object me)\n{'):]
     assert 'mapp(me->query_condition("concentrate"))' in cond
+    # 只在戰鬥中生效；非戰鬥中走一般背刺，成功率不打折（使用者定案，2026-12-27）。
+    assert '&& me->is_fighting()' in cond
     assert '!can_quick_backstab(me) )\n        return notify_fail("你已經在戰鬥中了。\\n");' in s
     assert 'me->is_fighting() && !me->query_temp("backstab_quick")' in s
     assert 'fatigue' not in s[s.index('int quick_backstab(object me, object victim)\n{'):]
