@@ -26,14 +26,15 @@ int worth_learning(object victim)
     return living(victim) && !victim->query("training_dummy") && !victim->query("TARGET_STAKE");
 }
 
-// 裝備著的：看到 random(件數 + 1) 件，隨機挑選、不重複（使用者指示，2026-12-27）。
+// 裝備著的：看到 random(件數) + 1 件，至少一件，隨機挑選、不重複（使用者指示，2026-12-27）。
 object *glimpse_equipped(object *obs)
 {
     object *seen, ob;
     int n;
 
+    if( !sizeof(obs) ) return ({});
     seen = ({});
-    n = random(sizeof(obs) + 1);
+    n = random(sizeof(obs)) + 1;
     while( n-- > 0 ) {
         ob = obs[random(sizeof(obs))];
         seen += ({ ob });
@@ -107,10 +108,7 @@ int main(object me, string arg)
         skill = me->query_skill(PEEK_SKILL);
         inv = glimpse_equipped(filter_array(inv, (: $1->query("equipped") :)))
             + glimpse_carried(filter_array(inv, (: !$1->query("equipped") :)), skill);
-        if( !sizeof(inv) )
-            tell_object(me, "你經過一番觀察，只看出" + victim->name() + "身上帶著東西，卻瞧不清是些什麼。\n");
-        else
-            me->start_more_if_needed("你經過一番觀察，發現" + victim->name() + "身上攜帶這些東西：\n"
+        me->start_more_if_needed("你經過一番觀察，發現" + victim->name() + "身上攜帶這些東西：\n"
             + implode(map_array(inv, (: item_line :)), "\n") + "\n");
     }
 
