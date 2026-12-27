@@ -33,5 +33,6 @@ void create()
     setup();
     carry_object("/d/baobao/npc/obj/dark_boots")->wear();   // 闇之寶靴
     carry_object("/d/baobao/npc/obj/dark_bracers")->wear();   // 闇之護手
-    carry_object("/d/npc/obj/black_iron_dagger")->wield();   // 黑鋼短刃
+    carry_object("/d/npc/obj/black_iron_dagger")->wield();   // 黑鋼短刃（右手）
+    carry_object("/d/npc/obj/black_iron_dagger")->wield("secondhand dagger");   // 黑鋼短刃（左手）
 }
