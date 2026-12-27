@@ -106,7 +106,7 @@ int main(object me, string arg)
     }
 
     me->set_temp("pending/hidden", 0);
-    write("你開始不動聲色地從" + victim->name() + "背後慢慢靠近 ... 。\n");
+    write(gender_self(me) + "開始不動聲色地從" + victim->name() + "背後慢慢靠近 ... 。\n");
 
     // 瑯夷派快 b：內功運瑯夷派內功、身在夜遊神之境、正凝神戒備時，不必慢慢靠近，
     // 下指令就判斷、就出手；戰鬥中也能用（使用者定案，2026-12-16、2026-12-17，
@@ -159,8 +159,8 @@ int do_backstab(object victim, object me)
         }
 
 
-        tell_object(me, CYN "\n看起來" + victim->name()
-                + "還沒有察覺你的舉動 ... 。\n\n" NOR);
+        tell_object(me, CYN "看起來" + victim->name()
+                + "還沒有察覺" + gender_self(me) + "的舉動 ... 。\n" NOR);
         me->set_temp("backstab_countdown", ENGAGE_COUNTDOWN);
         // 偷襲暗算點數（使用者定案，2026-10-19）：對方沒察覺 random(膽識)。
         me->improve_skill("backstab", random(me->query_attr("cor")));
@@ -177,7 +177,7 @@ int do_backstab(object victim, object me)
             me->set_temp("backstab_countdown", DELAY_COUNTDOWN);
             return 1;
         }
-        write(CYN "\n你成功地來到" + victim->name() + "的背後，準備動手了 ...\n\n" NOR);
+        tell_object(me, CYN + gender_self(me) + "成功地來到" + victim->name() + "的背後，準備動手了 ...\n" NOR);
         // 來到背後 random(悟性)。
         me->improve_skill("backstab", random(me->query_attr("int")));
         me->gain_score("mortal sin", random(10)+1);
@@ -185,9 +185,9 @@ int do_backstab(object victim, object me)
         return 50;
 
     case DOIT_COUNTDOWN:
-        message_vision(HIY "\n$N從$n的背後一躍而出，喝道：「去死吧！"
-                + victim->rank("rude") + "！」\n\n" NOR, me, victim);
-        tell_object(victim, "不妙！你被" + me->name() + "從後面偷襲了！\n");
+        message_vision(HIY "$N從$n的背後一躍而出，喝道：「去死吧！"
+                + victim->rank("rude") + "！」\n" NOR, me, victim);
+        tell_object(victim, "不妙！" + gender_self(victim) + "被" + me->name() + "從後面偷襲了！\n");
         me->kill_ob(victim);
 
 
@@ -240,11 +240,11 @@ int halt_backstab(object me)
     int countdown = me->query_temp("backstab_countdown");
 
     if( countdown > DELAY_COUNTDOWN ) {
-        write("你打消了偷襲的念頭。\n");
+        write(gender_self(me) + "打消了偷襲的念頭。\n");
         me->supplement_stat("fatigue", 5);
         return 1;
     }
-    write("太遲了，你手忙腳亂地想脫身，但是沒空！\n");
+    write("太遲了，" + gender_self(me) + "手忙腳亂地想脫身，但是沒空！\n");
     return 0;
 }
 
@@ -273,7 +273,7 @@ void caught_backstab(object me, object victim)
                 victim, me);
     me->kill_ob(victim);
     me->start_busy(3);
-    tell_object(me, HIR "\n糟糕！被發現了！\n\n" NOR "你被"
+    tell_object(me, HIR "\n糟糕！被發現了！\n\n" NOR + gender_self(me) + "被"
                 + victim->name() + "攻了個措手不及！\n\n");
 
     // 降低失敗的傷害和命中率, for thief's low hp -dragoon
@@ -315,7 +315,7 @@ int quick_backstab(object me, object victim)
         return 1;
     }
 
-    write(CYN "\n你成功地來到" + victim->name() + "的背後，準備動手了 ...\n\n" NOR);
+    tell_object(me, CYN + gender_self(me) + "成功地來到" + victim->name() + "的背後，準備動手了 ...\n" NOR);
     me->improve_skill("backstab", random(me->query_attr("int")));
     me->gain_score("mortal sin", random(10)+1);
 

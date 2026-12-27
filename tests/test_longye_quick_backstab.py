@@ -14,7 +14,7 @@ def test_quick_backstab_rules():
     assert 'me->skill_mapped("force") == "longyeforce"' in s and 'me->query_temp("longyeforce/darkpower")' in s
     body = s[s.index('int quick_backstab(object me, object victim)\n{'):]
     assert 'random(100) >= QUICK_RATE' in body and 'caught_backstab(me, victim);' in body
-    assert '你成功地來到' in body and 'DOIT_COUNTDOWN' in body
+    assert '成功地來到' in body and 'DOIT_COUNTDOWN' in body
     caught = s[s.index('void caught_backstab(object me, object victim)\n{'):]
     assert 'me->start_busy(3);' in caught and 'victim->attack(me)' in caught
 
