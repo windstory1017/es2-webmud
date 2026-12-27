@@ -370,7 +370,7 @@ def level_calc_data():
         if not (name_m and body_m):
             raise SystemExit(f'升級經驗計算機：{f.name} 的格式變了，請更新 level_calc_data()')
         items = []
-        # 先去掉註解：註解掉的門檻（例如盜賊暫不列入的偷窺能力）不算升級需求
+        # 先去掉註解：註解掉的門檻不算升級需求
         body = bc.strip_comments(body_m.group(1))
         for course, expr in re.findall(r'set_target_score\(\s*"([^"]+)"\s*,(.*?)\);', body, re.S):
             e = re.sub(r'\s+', ' ', expr).strip()

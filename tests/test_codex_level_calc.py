@@ -18,6 +18,7 @@ def test_level_calc_data_from_class_and_race_daemons():
     assert classes['fighter']['name'] == '武者'
     assert [i['name'] for i in classes['fighter']['items']] == ['實戰經驗', '武術造詣', '武學之道']
     assert [i['name'] for i in classes['commoner']['items']] == ['江湖歷練']
+    assert '偷窺能力' in [i['name'] for i in classes['thief']['items']]
     races = {r['id']: r for r in d['races']}
     assert len(races) == 12 and d['races'][0]['id'] == 'human'
     assert races['yaksa']['base'] == 140 and races['yaksa']['caps']['scholar'] == -1
