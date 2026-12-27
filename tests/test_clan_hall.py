@@ -158,7 +158,9 @@ def test_reconnect_to_template_redirects():
     h = read('d/clan/clan_room.h')
     # 範本不能擋人：存成起點的人上線時進不了，會被直接請下線。
     assert '!clonep()' in h and 'send_to_copy(me);' in h
-    assert 'ob->move("/d/snow/square_w")' in h
+    # 轉送不顯示房間，由外層的移動顯示一次；否則上線時房間敘述會出現兩次（2026-12-27）。
+    assert 'ob->move(dest, 1)' in h and 'ob->move("/d/snow/square_w", 1)' in h
+    assert 'me->move("/d/snow/square", 1)' in h
     assert 'query_room_by_file(clan, base_name(this_object()))' in h
     # 舊版雪亭鎮的幫派房間檔案已刪除；存在舊大廳的起點由信物載入時改到新大廳。
     for f in ('clan_hall.c', 'clan_herb.c', 'clan_store.c', 'clan_arena.c', 'clan_room.h'):
