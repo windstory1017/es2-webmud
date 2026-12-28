@@ -9,3 +9,9 @@ def test_wizard_drop_same_as_player():
     assert "wizardp" not in src
     assert "一隻綠色的小鬼" not in src
     assert "$N丟下一%s$n。" in src
+
+
+def test_wizard_quit_drops_like_player():
+    src = (DROP.parents[1] / "usr/quit.c").read_text(encoding="utf-8")
+    assert "wizardp" not in src
+    assert "DROP_CMD->do_drop (me, ob);" in src
