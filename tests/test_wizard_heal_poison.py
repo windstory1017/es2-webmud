@@ -17,3 +17,11 @@ def test_heal_lists_every_poison():
     assert len(found) >= 9
     assert listed == found
     assert "delete_condition(cnd)" in src
+
+
+def test_heal_clears_needle_weakness_and_drunk():
+    src = (MUD / "cmds/arch/heal.c").read_text(encoding="utf-8")
+    block = src[src.index("AILMENTS = ({"):]
+    listed = set(re.findall(r'^\s*"(\w+)"', block[:block.index("});")], re.M))
+    weaken = {f.stem for f in (MUD / "daemon/condition").glob("wuto_weaken_*.c")}
+    assert listed == weaken | {"drunk"}

@@ -14,11 +14,35 @@ private string *POISONS = ({
     "blackteeth_gnaw",      // 黑齒族咬傷
 });
 
+// 其他負面狀態，也一併清掉（使用者指示，2026-12-29）。
+private string *AILMENTS = ({
+    "wuto_weaken_str",      // 五敗針法暫時削減的屬性：膂力、膽識、根骨、機敏、定力
+    "wuto_weaken_cor",
+    "wuto_weaken_con",
+    "wuto_weaken_dex",
+    "wuto_weaken_cps",
+    "drunk",                // 喝醉
+});
+
+// 清掉 ob 身上 list 裡的狀態，傳回清了幾種。
+private int cure(object ob, string *list)
+{
+    string cnd;
+    int n;
+
+    foreach(cnd in list)
+        if( ob->query_condition(cnd) ) {
+            ob->delete_condition(cnd);
+            n++;
+        }
+    return n;
+}
+
 int main(object me, string str)
 {
     object ob;
-    int fatigue, cured;
-    string cnd;
+    int fatigue;
+    string msg;
 
     seteuid(ROOT_UID);
     if(!str) return notify_fail("指令格式: heal <使用者>\n");
@@ -28,11 +52,9 @@ int main(object me, string str)
     if( !ob ) ob = me;
 
     // 先解毒再治療，免得治好之後毒又發作。
-    foreach(cnd in POISONS)
-        if( ob->query_condition(cnd) ) {
-            ob->delete_condition(cnd);
-            cured++;
-        }
+    msg = "$N用巫師的神力治療$n的傷勢";
+    if( cure(ob, POISONS) ) msg += "，並化盡了體內的毒素";
+    if( cure(ob, AILMENTS) ) msg += "，身上的不適也一掃而空";
 
     ob->heal_stat("gin", 9999);
     ob->heal_stat("kee", 9999);
@@ -51,10 +73,7 @@ int main(object me, string str)
     }
 
     // ok ..
-    if( cured )
-        message_vision("$N用巫師的神力治療$n的傷勢，並化盡了體內的毒素。\n", me, ob);
-    else
-        message_vision("$N用巫師的神力治療$n的傷勢。\n", me, ob);
+    message_vision(msg + "。\n", me, ob);
     return 1;
 }
 
@@ -64,7 +83,8 @@ write(@HELP
 指令格式 : heal <某人>
 
 此指令可讓你(妳)將某人的精、氣、神、形體完全恢復，並降低疲勞 100；
-身上中的毒不論幾種，都會一次全部清除。
+身上中的毒不論幾種，都會一次全部清除，
+五敗針法削減的屬性與醉意也一併消除。
 HELP
     );
     return 1;
