@@ -25,3 +25,16 @@ def test_heal_clears_needle_weakness_and_drunk():
     listed = set(re.findall(r'^\s*"(\w+)"', block[:block.index("});")], re.M))
     weaken = {f.stem for f in (MUD / "daemon/condition").glob("wuto_weaken_*.c")}
     assert listed == weaken | {"drunk"}
+
+
+def test_heal_temp_keys_match_their_sources():
+    src = (MUD / "cmds/arch/heal.c").read_text(encoding="utf-8")
+    for key, f in (("taoism/burn", "taoism-spells.c"), ("moon_whip/sapped", "moon_whip.c"),
+                   ("celestial/roar_blocked", "celestial_force.c")):
+        assert f'"{key}"' in src
+        assert f'"{key}"' in (MUD / "daemon/skill" / f).read_text(encoding="utf-8")
+
+
+def test_heal_wakes_after_restoring_stats():
+    src = (MUD / "cmds/arch/heal.c").read_text(encoding="utf-8")
+    assert src.index('supplement_stat("HP", 9999)') < src.index("ob->revive();")
