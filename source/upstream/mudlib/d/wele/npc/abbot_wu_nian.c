@@ -9,6 +9,8 @@ docs/LEGACY_ROOM_NPC_COMPENDIUM.md）；職業、等級、強度依使用者提�
 - 傳授羅漢降魔功、千葉掌法、杞庸火焰刀、區冥杖法、杞庸步法與善想禪要。
 - 提點任務「怒目低眉」：善想禪要個人上限不到 180、已練到頂，且本門武功卡在「善想禪要 + 10」的弟子，
   解完後善想禪要的個人上限提高到 180。一人一生一次。
+  2026-12-29 起開放給所有和尚（使用者同意）：寶蓮寺、天月庵與沒有門派的和尚，善想禪要練到自己的上限、
+  又不到 180，進方丈室大師就會開口（他們沒有「本門武功 + 10」的限制），開場另有一段對外寺僧人說的話。
 - 見到醉酒的弟子會搖頭告誡。
 - 六合玲瓏靴是唯一物品，沒有替代裝備：拿不到時就不穿。
 */
@@ -235,7 +237,12 @@ void init()
     object me = this_player();
 
     ::init();
-    if( !userp(me) || me->query("custom_faction") != FACTION || objectp(talking) ) return;
+    if( !userp(me) || objectp(talking) ) return;
+    // 別寺的和尚（寶蓮寺、天月庵、沒有門派的）只談「怒目低眉」（使用者同意，2026-12-29）。
+    if( me->query("custom_faction") != FACTION ) {
+        if( me->query_class() == "monk" ) call_out("check_quest", 1, me);
+        return;
+    }
     if( me->query_condition("drunk") > 0 ) {
         talking = me;
         call_out("scold_drunk", 1, me);
@@ -252,7 +259,8 @@ void scold_drunk(object me)
     done_talking();
 }
 
-/* 觸發條件：善想禪要個人上限不到 180、已練到頂，且本門武功有一項卡在「善想禪要 + 10」。 */
+/* 觸發條件：善想禪要個人上限不到 180、已練到頂，且本門武功有一項卡在「善想禪要 + 10」。
+ * 別寺的和尚沒有本門武功的限制，善想禪要練到頂就算（使用者同意，2026-12-29）。 */
 private int need_hint(object me)
 {
     int cap, abs;
@@ -261,6 +269,7 @@ private int need_hint(object me)
     cap = me->query("skill_cap/absorption");
     abs = me->query_skill("absorption", 1);
     if( cap <= 0 || cap >= 180 || abs < cap ) return 0;
+    if( me->query("custom_faction") != FACTION ) return 1;
     foreach( string sk in ARTS )
         if( me->query_skill(sk, 1) >= abs + 10 ) return 1;
     return 0;
@@ -271,6 +280,7 @@ void check_quest(object me)
     int stage;
 
     if( !here(me) || objectp(talking) ) return;
+    if( me->query_class() != "monk" ) return;
     if( me->query(Q "done") ) return;
     stage = me->query(Q "stage");
 
@@ -293,7 +303,7 @@ void check_quest(object me)
         if( !need_hint(me) ) return;
         talking = me;
         me->set(Q "stage", 1);
-        call_out("hint_line", 0, me, 0);
+        call_out(me->query("custom_faction") == FACTION ? "hint_line" : "guest_hint_line", 0, me, 0);
         return;
     case 1:
         if( !me->query(Q "read") ) return;
@@ -325,6 +335,23 @@ void hint_line(object me, int i)
         return;
     }
     call_out("hint_line", TICK, me, i + 1);
+}
+
+// 對別寺的和尚：他們卡在禪定本身，不是武功（使用者同意，2026-12-29）。
+void guest_hint_line(object me, int i)
+{
+    if( !here(me) ) { done_talking(); return; }
+    switch( i ) {
+    case 0: command("emote 看了你一眼﹐目光在你身上的僧衣停了一停。"); break;
+    case 1: command("say 這位師父不是本寺的人吧﹖"); break;
+    case 2: command("say 看你的氣色﹐打坐近來是坐到一處﹐就再也坐不深了。"); break;
+    case 3: command("say 本寺藏經閣有一卷講護法的殘經﹐供的是同一尊佛﹐借你讀讀不打緊。"); break;
+    default:
+        command("say 讀懂了﹐再來見我。");
+        done_talking();
+        return;
+    }
+    call_out("guest_hint_line", TICK, me, i + 1);
 }
 
 // 讀理：三問，用 say 回答關鍵詞。

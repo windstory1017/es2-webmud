@@ -2,6 +2,8 @@
 // 救完白鹿後由無念大師放到兆隱官道（wele_quest_owner 記著是誰的）。
 // 要做的是出手降伏：把他打到求饒（不必殺），他丟下兵器逃走、香客得救。
 // 十分鐘內沒有制服他（袖手不管或逃開），他搶完就走，任務失敗，要隔一段時間再試（使用者同意，2026-12-24）。
+// 2026-12-29 任務開放給各寺和尚，惡徒調弱（使用者指示）：原本 45 級菁英，本機試打寶蓮寺弟子全敗；
+// 改成 30 級雜兵，寶蓮寺（禪杖）、天月庵（拂塵）弟子沒穿防具、不補血也打得過。
 #include <ansi.h>
 #include <npc.h>
 inherit F_FIGHTER;
@@ -17,7 +19,7 @@ void create()
     set_name("惡徒", ({ "robber" }));
     set_race("human");
     set_class("fighter");
-    set_level(45);
+    set_level(30);
     set("gender", "male");
     set("age", 32);
     set("long", "一個滿臉橫肉的漢子，敞著衣襟，手裡拎著一把明晃晃的鋼刀，正揪著一個進香客的衣領，要他把身上的香火錢全掏出來。\n");
@@ -27,7 +29,7 @@ void create()
         (: command, "emote 揪著進香客的衣領﹐把刀背往他臉上拍了兩下。" :),
         (: command, "say 看甚麼看﹖識相的就滾遠些﹗" :),
     }));
-    set_power("A");
+    set_power("C");
     setup();
     carry_object("/d/npc/obj/coarse_cloth")->wear();
     carry_object("/d/npc/obj/large_blade")->wield("twohanded blade");

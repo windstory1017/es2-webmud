@@ -48,7 +48,7 @@
 
 | NPC | 檔案 | 位置 |
 |---|---|---|
-| 白象寺方丈 無念大師 | `npc/abbot_wu_nian`（舊站，從 custom/legacy_npc 搬來） | 方丈室；師父，傳授本門武功與善想禪要；怒目低眉任務。拿不到六合玲瓏靴時穿羅漢鞋 `npc/obj/luohan_shoes` |
+| 白象寺方丈 無念大師 | `npc/abbot_wu_nian`（舊站，從 custom/legacy_npc 搬來） | 方丈室；師父，傳授本門武功與善想禪要；怒目低眉任務（2026-12-29 起各寺和尚都能接）。拿不到六合玲瓏靴時穿羅漢鞋 `npc/obj/luohan_shoes` |
 | 羅漢堂首座 無嗔 | `npc/wu_chen` | 羅漢堂 |
 | 藏經閣管事 無垢 | `npc/wu_gou` | 藏經閣；閣裡有《護法論》殘卷 |
 | 老和尚 | `npc/old_bonze` | 山門；收香火錢 |
