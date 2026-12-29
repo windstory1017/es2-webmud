@@ -5889,34 +5889,34 @@
       "label": "甲辰峰",
       "area": "六甲山",
       "x": 13,
-      "y": -5
+      "y": -4
     },
     {
       "id": "/d/luocheng/peak_shen",
       "label": "甲申峰",
       "area": "六甲山",
-      "x": 15,
+      "x": 14,
       "y": -5
     },
     {
       "id": "/d/luocheng/peak_xu",
       "label": "甲戌峰",
       "area": "六甲山",
-      "x": 16,
+      "x": 15,
       "y": -5
     },
     {
       "id": "/d/luocheng/peak_wu",
       "label": "甲午峰",
       "area": "六甲山",
-      "x": 14,
+      "x": 13,
       "y": -5
     },
     {
       "id": "/d/luocheng/peak_yin",
       "label": "甲寅峰",
       "area": "六甲山",
-      "x": 14,
+      "x": 13,
       "y": -6
     },
     {
@@ -16452,25 +16452,25 @@
     {
       "from": "/d/luocheng/mountain_path",
       "to": "/d/luocheng/peak_chen",
-      "direction": "northwest",
+      "direction": "westup",
       "resolved": true
     },
     {
       "from": "/d/luocheng/mountain_path",
       "to": "/d/luocheng/peak_shen",
-      "direction": "northeast",
+      "direction": "northup",
       "resolved": true
     },
     {
       "from": "/d/luocheng/peak_chen",
       "to": "/d/luocheng/mountain_path",
-      "direction": "southeast",
+      "direction": "eastdown",
       "resolved": true
     },
     {
       "from": "/d/luocheng/peak_shen",
       "to": "/d/luocheng/mountain_path",
-      "direction": "southwest",
+      "direction": "southdown",
       "resolved": true
     },
     {
