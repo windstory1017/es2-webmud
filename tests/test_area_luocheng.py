@@ -56,7 +56,7 @@ def wrap(s, w=70, first=4):
 
 
 def test_room_count_and_link_from_lee():
-    assert len(rooms()) == 31
+    assert len(rooms()) == 32
     lee = read(MUD / 'd/lee/riverside_n2.c')
     assert '"east" : "/d/luocheng/bridge"' in lee
     assert exits(L / 'bridge.c')['west'] == '/d/lee/riverside_n2'
@@ -84,11 +84,12 @@ def test_room_text_rules():
             assert '舊站原文' in read(p), p.stem
 
 
-def test_safe_rooms_and_mortuary():
-    for stem in ('inn', 'pawnshop', 'herb_shop'):
+def test_safe_rooms_and_altar_yard():
+    for stem in ('inn', 'pawnshop', 'herb_shop', 'ruined_temple'):
         assert 'set("no_fight", 1)' in read(L / f'{stem}.c'), stem
     assert 'valid_startroom' in read(L / 'inn.c')
-    assert 'no_fight' not in read(L / 'mortuary.c')   # 鬼王在義莊出現，要打得起來
+    assert 'no_fight' not in read(L / 'altar_yard.c')   # 鬼王在法壇小院出現，要打得起來
+    # 破廟是安全區，鬼魂還陽後不會在同一格被二次殺死（使用者指示，2026-12-29）
 
 
 def test_explore_actions_hint_only_in_details():
@@ -168,7 +169,7 @@ def test_items_moved_out_of_custom():
 def test_static_map():
     g = json.loads(read(ROOT / 'web/world_static_map.json'))
     ids = [n for n in g['nodes'] if n['id'].startswith('/d/luocheng/')]
-    assert len(ids) == 31
+    assert len(ids) == 32
     pos = [(n['x'], n['y'], n.get('layer')) for n in ids]
     assert len(pos) == len(set(pos))
     assert any(e['from'] == '/d/lee/riverside_n2' and e['to'] == '/d/luocheng/bridge' for e in g['edges'])
@@ -184,3 +185,23 @@ def test_static_map():
         if base not in vec:
             continue
         assert (b['x'] - a['x'], b['y'] - a['y']) == vec[base], (e['from'], d)
+
+
+def test_ruined_temple_town_god():
+    """破廟有城隍爺讓鬼魂還陽（使用者指示，2026-12-29）；城隍爺不給收魂傘收。"""
+    room = read(L / 'ruined_temple.c')
+    assert 'npc/town_god' in room and '"破廟"' in room and 'east_gate' in room
+    assert 'ruined_temple' in read(L / 'east_gate.c')
+    yard = read(L / 'altar_yard.c')
+    assert 'taoist_sui_yuan' in yard and 'town_god' not in yard and '"法壇小院"' in yard
+    god = read(L / 'npc/town_god.c')
+    assert 'do_register' in god and 'no_capture' in god
+    assert 'small_waterskin' in read(L / 'npc/innkeeper.c')
+
+
+def test_oolong_pill():
+    """烏龍丸：比烏心丹強一倍（精氣各 30）、飲水食物減半（水 15、食物 3）（使用者指示，2026-12-29）。"""
+    p = read(L / 'npc/obj/oolong_pill.c')
+    for s in ('"gin", 30', '"kee", 30', '"water", 15', '"food", 3'):
+        assert s in p
+    assert 'npc/obj/oolong_pill' in read(L / 'npc/old_huang.c')
