@@ -124,3 +124,13 @@ def test_learn_messages_one_sentence():
     for s in SKILLS:
         for msg in re.findall(r'"(你終於練成了[^"]*)"', read(MUD / 'daemon/skill' / (s + '.c'))):
             assert re.fullmatch(r'你終於練成了[^。﹐，]+。(\\n)?', msg), (s, msg)
+
+
+def test_nuhmu_open_to_all_monks():
+    """怒目低眉開放給各寺和尚、惡徒調弱（使用者同意，2026-12-29）。"""
+    abbot = read(W / 'npc/abbot_wu_nian.c')
+    assert 'if( me->query_class() == "monk" ) call_out("check_quest", 1, me);' in abbot
+    assert 'if( me->query("custom_faction") != FACTION ) return 1;' in abbot   # 別寺沒有本門武功的限制
+    assert 'void guest_hint_line(object me, int i)' in abbot
+    robber = read(W / 'npc/robber.c')
+    assert 'set_level(30);' in robber and 'set_power("C");' in robber
