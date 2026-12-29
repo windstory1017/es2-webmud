@@ -8,11 +8,19 @@ author: Annihilator <taedlar@gmail.com>
 #include <command.h>
 #include <login.h>
 #include <localtime.h>
+#include <obj.h>
 
 inherit F_CLEAN_UP;
 inherit F_DBASE;
 
 int wiz_lock_level = WIZ_LOCK_LEVEL;
+
+// reboot 的收尾（使用者指示，2026-12-29）：死神倒數完，遊戲先清空、不接受登入，約一分鐘後才結束程式。
+// 結束代碼不是 0，主機（systemd 的 Restart=on-failure，等 5 秒）才會自動把遊戲開回來。
+#define REBOOT_WAIT      55
+#define REBOOT_EXIT_CODE 75
+#define REBOOT_MSG       "天地正在重生﹐請過一分鐘再來。\n"
+static int rebooting = 0;
 
 #define IPLIMIT_MSG "同一處來的俠客已然滿座，請稍候再來。\n"
 
@@ -111,6 +119,11 @@ void logon (object ob) {
         error ("Insecure user object."); // only allow new user object created with ROOT_UID.
 
     seteuid (getuid());
+    if (rebooting) {
+        write (REBOOT_MSG);
+        destruct (ob);
+        return;
+    }
     write (read_file (WELCOME) + "\n");
 
     printf ("現在時間 %s, 東方故事Ⅱ已經執行了%s。\n",
@@ -1088,6 +1101,26 @@ int set_wizlock(int level) {
 
     wiz_lock_level = level;
     return 1;
+}
+
+// 死神（/obj/npc/demogorgon）存完檔後呼叫：送走所有連線，過一會兒結束程式。
+int begin_reboot() {
+    // 死神沒有 Root 權限，用檔名認；他的倒數只有 reboot 指令（Root）能啟動。
+    if (!previous_object() || base_name(previous_object()) != NPC_DEMOGORGON) return 0;
+    if (rebooting) return 1;
+
+    seteuid (getuid());
+    rebooting = 1;
+    call_out ("finish_reboot", REBOOT_WAIT);
+    foreach (object u in users()) {
+        tell_object (u, REBOOT_MSG);
+        destruct (u);
+    }
+    return 1;
+}
+
+private void finish_reboot() {
+    shutdown (REBOOT_EXIT_CODE);
 }
 
 void reincarnate (object ob) {
