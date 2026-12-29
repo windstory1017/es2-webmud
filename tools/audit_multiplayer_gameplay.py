@@ -10,7 +10,7 @@ def check(name,path,patterns):
     missing=[x for x in patterns if not re.search(x,text,re.S)]
     checks.append({'name':name,'path':str(path),'ok':p.exists() and not missing,'missing':missing})
 check('room_say','cmds/std/say.c',[r'all_inventory\(environment\(me\)\)',r'relay_say\(me, arg\)'])
-check('private_tell','cmds/std/tell.c',[r'find_player\(target\)',r'tell_object\(obj',r'set_temp\("reply"'])
+check('private_tell','cmds/std/tell.c',[r'find_player\(target\)',r'PRIVATE_TALK->send\(me, "tell_object", .*?msg\), obj\)',r'set_temp\("reply"'])
 check('online_users','cmds/usr/who.c',[r'users\(\)',r'objectp\(environment\(\$1\)\)'])
 check('clean_quit_save','cmds/usr/quit.c',[r'link_ob->save\(\)',r'me->save\(\)',r'destruct \(me\)'])
 check('disconnect_save','obj/user.c',[r'private void net_dead\(\)',r'\bsave\(\);',r'LOGIN_D->net_dead\(this_object\(\)\)'])

@@ -11,7 +11,7 @@ chk('team_and_follow_are_independent','cmds/std/team.c',[r'team 跟 follow 是�
 chk('guard_requires_online_room_player','cmds/std/guard.c',[r'present\(arg, environment\(me\)\)',r'!userp\(ob\)',r'me->guard_ob\(ob\)'])
 chk('guard_joins_only_when_present','feature/char/attack.c',[r'environment\(\$1\)==environment\(\)',r'guard->activate_guard\(this_object\(\)\)'])
 chk('say_is_room_scoped','cmds/std/say.c',[r'message\("sound".*?environment\(me\), me\)',r'all_inventory\(environment\(me\)\) - \(\{ me \}\)',r'relay_say\(me, arg\)'])
-chk('tell_is_direct_online_player_route','cmds/std/tell.c',[r'obj = find_player\(target\)',r'if\(!interactive\(obj\)\)',r'tell_object\(obj, sprintf'])
+chk('tell_is_direct_online_player_route','cmds/std/tell.c',[r'obj = find_player\(target\)',r'if\(!interactive\(obj\)\)',r'PRIVATE_TALK->send\(me, "tell_object", sprintf[\s\S]*?msg\), obj\)'])
 chk('tell_has_sender_rate_limit','cmds/std/tell.c',[r'MIN_TELL_INTERVAL\s+3',r'last_tell_time'])
 chk('pvp_rejects_linkdead_fight','cmds/std/fight.c',[r'userp\(obj\) && !interactive\(obj\)'])
 chk('pvp_rejects_linkdead_kill','cmds/std/kill.c',[r'userp\(obj\) && !interactive\(obj\)'])
