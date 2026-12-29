@@ -32,7 +32,7 @@ chk('damage_attacker_identity','feature/char/combat.c',[
 # Room/private communication contracts and anti-spam/ignore behavior.
 chk('room_broadcast','cmds/std/say.c',[r'message\("sound"',r'all_inventory\(environment\(me\)\)',r'relay_say\(me,\s*arg\)'])
 chk('private_tell_isolation','cmds/std/tell.c',[
-    r'find_player\(target\)',r'tell_object\(obj',r'MIN_TELL_INTERVAL',r'query\("ignore"\)',r'obj->set_temp\("reply"'])
+    r'find_player\(target\)',r'PRIVATE_TALK->send\(me, "tell_object", .*?msg\), obj\)',r'MIN_TELL_INTERVAL',r'query\("ignore"\)',r'obj->set_temp\("reply"'])
 chk('online_enumeration','cmds/usr/who.c',[r'users\(\)',r'objectp\(environment\(\$1\)\)',r'visible\(\$2\)'])
 # Save namespace is deterministic per player id and first-letter shard.
 chk('per_player_save_namespace','adm/simul_efun/path.c',[
