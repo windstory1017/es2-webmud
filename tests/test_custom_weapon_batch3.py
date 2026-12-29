@@ -55,6 +55,14 @@ def test_poisons():
             assert f'({{ "{st}", {mx}, {cur} }})' in s, (c, st)
 
 
+def test_poison_message_only_on_first_hit():
+    # 已中同一種毒再被命中：只重置，不再出現中毒的敘述（使用者指示，2026-12-29）
+    for f in ('custom/condition/weapon_poison.c', 'daemon/condition/blue_venom.c'):
+        body = read(MUD / f).split('void poison(object me, object from)', 1)[1]
+        already = body.index('if( mapp(data) ) {')
+        assert already < body.index('return;\n    }', already) < body.index('tell_object('), f
+
+
 def test_special_cases():
     s = read(W / 'sword' / 'heaven_sword.c')
     assert '"sword");' in s and '"secondhand sword");' in s
