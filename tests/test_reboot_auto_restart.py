@@ -30,3 +30,9 @@ def test_login_refused_while_rebooting():
     src = read("adm/daemons/logind.c")
     logon = src[src.index("void logon (object ob) {"):]
     assert logon.index("if (rebooting)") < logon.index("read_file (WELCOME)")
+
+
+def test_restart_comes_back_and_shutdown_stays_off():
+    """restart 結束代碼不是 0（主機自動開回來），shutdown 是 0（不開回來）。"""
+    assert re.findall(r"shutdown\(([^)]*)\);", read("cmds/adm/restart.c")) == ["75"]
+    assert re.findall(r"shutdown\(([^)]*)\);", read("cmds/adm/shutdown.c")) == ["0"]
