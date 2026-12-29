@@ -53,7 +53,7 @@ string *banned_hostname = ({
 });
 
 #ifdef ENABLE_ANTISPAM
-// 同一個 IP 從建立第一個角色起算 30 分鐘內，最多建立 10 個角色。
+// 同一個 IP 從建立第一個角色起算 30 分鐘內，最多建立 10 個角色（投胎不算）。
 // 不再扣新角色的屬性。ip : ({ 第一個角色的建立時間, 建立數量 })
 #define SPAM_WINDOW	1800
 #define SPAM_LIMIT	10
@@ -826,7 +826,10 @@ private void init_new_body(object link, object user) {
     user->set_level(1);
 
 #ifdef ENABLE_ANTISPAM
-    count_creation(query_ip_number(link));
+    // 投胎是同一個帳號換身體，不是新建立的角色，不計次數（使用者指示，2026-12-29）。
+    // creation_time 在帳號第一次取名時才記下，有這個紀錄就是舊帳號。
+    if (!link->query("creation_time") && !link->query("reincarnating"))
+        count_creation(query_ip_number(link));
 #endif
 
     CHAR_D->setup_char(user);
