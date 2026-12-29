@@ -17,7 +17,7 @@ varargs int wear(string on_part)
 
 void create()
 {
-    set_name("修羅面", ({ "ashura mask", "mask", "helmet" }));
+    set_name("修羅面", ({ "ashura mask", "mask" }));
     set_weight(900);
     setup_head_eq();
 
