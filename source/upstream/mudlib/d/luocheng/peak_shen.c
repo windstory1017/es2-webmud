@@ -13,7 +13,7 @@ void create()
 LONG
     );
     set("exits", ([
-        "southwestdown" : __DIR__"mountain_path",
+        "southwest" : __DIR__"mountain_path",
         "east" : __DIR__"peak_xu",
         "westup" : __DIR__"peak_wu",
     ]));

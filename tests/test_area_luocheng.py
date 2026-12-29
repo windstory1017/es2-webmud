@@ -12,8 +12,7 @@ L = MUD / 'd' / 'luocheng'
 OPP = {'north': 'south', 'south': 'north', 'east': 'west', 'west': 'east', 'northeast': 'southwest',
        'southwest': 'northeast', 'northwest': 'southeast', 'southeast': 'northwest', 'enter': 'out', 'out': 'enter',
        'up': 'down', 'down': 'up', 'northup': 'southdown', 'southdown': 'northup', 'eastdown': 'westup',
-       'westup': 'eastdown', 'northwestup': 'southeastdown', 'southeastdown': 'northwestup',
-       'northeastup': 'southwestdown', 'southwestdown': 'northeastup'}
+       'westup': 'eastdown'}
 NOSTART = set('﹗！？﹖，﹐。﹒、；﹔：﹕」』）】〉》…')
 OLD = {'north_street', 'south_street', 'square', 'alley', 'peak_wu', 'peak_zi', 'peak_cave', 'peak_yin',
        'secret_room', 'inn', 'school', 'herb_shop', 'pawnshop'}   # 舊站原文

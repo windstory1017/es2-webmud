@@ -16452,25 +16452,25 @@
     {
       "from": "/d/luocheng/mountain_path",
       "to": "/d/luocheng/peak_chen",
-      "direction": "northwestup",
+      "direction": "northwest",
       "resolved": true
     },
     {
       "from": "/d/luocheng/mountain_path",
       "to": "/d/luocheng/peak_shen",
-      "direction": "northeastup",
+      "direction": "northeast",
       "resolved": true
     },
     {
       "from": "/d/luocheng/peak_chen",
       "to": "/d/luocheng/mountain_path",
-      "direction": "southeastdown",
+      "direction": "southeast",
       "resolved": true
     },
     {
       "from": "/d/luocheng/peak_shen",
       "to": "/d/luocheng/mountain_path",
-      "direction": "southwestdown",
+      "direction": "southwest",
       "resolved": true
     },
     {
