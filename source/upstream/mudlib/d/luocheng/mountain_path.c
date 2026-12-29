@@ -14,8 +14,8 @@ LONG
     );
     set("exits", ([
         "southdown" : __DIR__"mountain_foot",
-        "northwestup" : __DIR__"peak_chen",
-        "northeastup" : __DIR__"peak_shen",
+        "westup" : __DIR__"peak_chen",
+        "northup" : __DIR__"peak_shen",
     ]));
     set("map/area", "六甲山");
     setup();

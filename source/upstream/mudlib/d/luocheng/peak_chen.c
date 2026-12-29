@@ -13,7 +13,7 @@ void create()
 LONG
     );
     set("exits", ([
-        "southeastdown" : __DIR__"mountain_path",
+        "eastdown" : __DIR__"mountain_path",
     ]));
     set("detail/大石", "幾塊大石排成半個圓﹐面朝著羅城﹐石面上依稀有刻痕﹐風吹雨打得認不出是什麼了。");
     set("map/area", "六甲山");
