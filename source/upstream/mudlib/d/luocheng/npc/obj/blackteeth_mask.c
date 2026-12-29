@@ -17,7 +17,7 @@ varargs int wear(string on_part)
 
 void create()
 {
-    set_name("黑齒護面", ({ "blackteeth mask", "mask", "helmet" }));
+    set_name("黑齒護面", ({ "blackteeth mask", "mask" }));
     set_weight(1000);
     setup_head_eq();
 

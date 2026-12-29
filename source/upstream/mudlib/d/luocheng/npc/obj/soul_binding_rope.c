@@ -7,7 +7,7 @@ inherit F_WAIST_EQ;
 
 void create()
 {
-    set_name(RED "縛魂索" NOR, ({ "soul-binding rope", "rope", "belt" }));
+    set_name(RED "縛魂索" NOR, ({ "soul-binding rope", "rope" }));
     set_weight(600);
     setup_waist_eq();
 

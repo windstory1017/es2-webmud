@@ -17,7 +17,7 @@ varargs int wear(string on_part)
 
 void create()
 {
-    set_name("天地沉珠", ({ "avatar jewel", "jewel", "belt" }));
+    set_name("天地沉珠", ({ "avatar jewel", "jewel" }));
     set_weight(400);
     setup_waist_eq();
 

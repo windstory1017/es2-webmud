@@ -18,7 +18,7 @@ varargs int wear(string on_part)
 
 void create()
 {
-    set_name("夜叉戰甲", ({ "yaksa plate", "plate", "armor" }));
+    set_name("夜叉戰甲", ({ "yaksa plate", "plate" }));
     set_weight(9000);
     setup_armor();
 

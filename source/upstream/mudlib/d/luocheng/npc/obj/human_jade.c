@@ -17,7 +17,7 @@ varargs int wear(string on_part)
 
 void create()
 {
-    set_name("杞庸靈玉", ({ "human jade", "jade", "belt" }));
+    set_name("杞庸靈玉", ({ "human jade", "jade" }));
     set_weight(400);
     setup_waist_eq();
 

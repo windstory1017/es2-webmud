@@ -18,7 +18,7 @@ varargs int wear(string on_part)
 
 void create()
 {
-    set_name("雨師妾袍", ({ "rainner robe", "robe", "cloth" }));
+    set_name("雨師妾袍", ({ "rainner robe", "robe" }));
     set_weight(1500);
     setup_cloth();
 

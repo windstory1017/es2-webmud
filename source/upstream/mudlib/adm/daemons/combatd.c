@@ -481,11 +481,13 @@ fight (object me, object victim, string skill, mapping action, object weapon)
             strength -= (int)victim->absorb(ability, strength,
                     weapon ? weapon : me);
         absorb_msg = me->query_temp("absorb_message");
-        me->add_combat_message( "﹐" );
         /* 沒有格擋成功時（absorb_message 只在格擋成功時設定）顯示招架不及，
-         * 避免玩家誤以為有格擋。 */
-        me->add_combat_message( stringp(absorb_msg) ? absorb_msg
-                : "$n招架不及");
+         * 避免玩家誤以為有格擋。玩家停用招架（disable parry）時根本沒有招架，
+         * 不顯示這一句，出招敘述直接接傷害結果（使用者指示，2026-12-29）。 */
+        if( stringp(absorb_msg) )
+            me->add_combat_message( "﹐" + absorb_msg );
+        else if( !userp(victim) || victim->skill_mapped("parry") )
+            me->add_combat_message( "﹐$n招架不及" );
 
         /* 招架結果（見 F_COMBAT 的 absorb()）：1 格擋減傷、2 完全擋下。 */
         parry_result = victim->query_temp("parry_result");
