@@ -1,4 +1,4 @@
-"""虎刀門鬼才的追擊（使用者指示，2026-12-30）：兩次追擊打中都補一刀、傷害相同；第二追機率 random(膽識)%；
+"""虎刀門鬼才的追擊（使用者指示，2026-12-30）：兩次追擊打中都補一刀、傷害相同；第二追機率看膽識（30%～50%）；
 強盛勢時追擊的傷害加成是瘋虎功 ÷ 10；開 overpower 時內功力道上限「氣 × 600」，其他一律「氣 × 500」。"""
 from pathlib import Path
 
@@ -18,7 +18,10 @@ def test_both_follow_ups_get_full_damage_extra():
 
 def test_second_follow_up_chance_only_for_ghost():
     src = _src("daemon/skill/tiger-blade.c")
-    assert 'if( ghost && random(100) >= random(me->query_attr("cor")) ) return;' in src
+    assert 'if( ghost && random(100) >= second_chase_chance(me) ) return;' in src
+    assert 'int chance = 30 + (me->query_attr("cor") - 30) * 2 / 3;' in src
+    assert 'if( chance < 30 ) return 30;' in src
+    assert 'return chance > 50 ? 50 : chance;' in src
 
 
 def test_chase_uses_smaller_powerup_bonus_and_restores_it():
