@@ -435,6 +435,11 @@ receive_damage (int damage, object from, object attacker)
     if( damage < 1 ) return 0;
     if( !living(this_object()) ) damage *= 10;
 
+    // 巫師自己打出的傷害值（只有本人看得到）。一般出招由 COMBAT_D->fight() 統一報，
+    // 這裡只報武功特效、法術等另外造成的傷害（使用者指示，2026-12-30）。
+    if( objectp(attacker) && userp(attacker) && !attacker->query_temp("damage_report_hold") )
+        COMBAT_D->report_damage(attacker, this_object(), damage);
+
     kill_mode = objectp(attacker) ? attacker->is_killing(this_object()) : 0;
     from_type = objectp(from) ? from->query("material") : "unknown";
 

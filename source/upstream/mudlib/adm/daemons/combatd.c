@@ -348,6 +348,18 @@ int elemental_extra(object me, object victim, string element)
     return victim->receive_damage(extra, me, me);
 }
 
+// report_damage()
+//
+// 巫師自己打出的傷害值，只有巫師本人看得到（使用者指示，2026-12-30，測試武功用）。
+// 一般出招由 fight() 呼叫；武功特效、法術等另外造成的傷害由 F_COMBAT 的
+// receive_damage() 呼叫。
+void report_damage(object me, object victim, int damage)
+{
+    if( !objectp(me) || !objectp(victim) || me == victim ) return;
+    if( !userp(me) || !wizardp(me) ) return;
+    tell_object(me, sprintf(HIC "【傷害】%s：%d 點\n" NOR, victim->name(), damage));
+}
+
 // fight()
 //
 // This function serves as a lowest level routine for combat system and
@@ -392,23 +404,25 @@ fight (object me, object victim, string skill, mapping action, object weapon)
      *
      * 力道增加: 技能 * 氣 * (功力百分比 + 招式係數)% * 4
      *           => 技能 100, 氣 1000, 十成功力, 無招式, 會增加 400Kg 力道
-     * 需要氣: 所增加力道 / 500;
+     * 需要氣: 所增加力道 / 500（氣不夠時力道加成最多 = 氣 * 500；招式可另訂 force_cap）;
      * 消耗精: 隨機(1 到 1 + 所增加力道 / 30000)
      */
     gin_cost = 1;
     if( force_skill = me->skill_mapped("force") )
     {
-        int ratio, kee_required, kee;
+        int ratio, kee_required, kee, force_cap;
 
         if( !(ratio = me->query("force_ratio")) ) ratio = 75;
 
         force_bonus = me->query_skill("force") * me->query_stat("kee") 
                 * (ratio + action["force"]) / 25;
-        kee_required = force_bonus / 500;
 
-        /* 招式帶 no_force_cap 時不受上限（虎刀門鬼才開 overpower 用瘋虎刀法，
-         * 見 daemon/skill/tiger-blade.c；使用者同意，2026-12-24）。 */
-        if( userp(me) && kee_required > 0 && !action["no_force_cap"] ) {
+        /* 內功加成的上限是「氣 × 500」；招式帶 force_cap 時改用「氣 × force_cap」
+         * （虎刀門鬼才開 overpower 用瘋虎刀法是 750，見 daemon/skill/tiger-blade.c；
+         * 使用者指示，2026-12-30，取代 2026-12-24 的無上限）。 */
+        force_cap = action["force_cap"] > 0 ? action["force_cap"] : 500;
+        kee_required = force_bonus / force_cap;
+        if( userp(me) && kee_required > 0 ) {
             kee = me->query_stat("kee");
             if( kee < kee_required )
                 force_bonus = force_bonus * kee / kee_required;
@@ -509,6 +523,9 @@ fight (object me, object victim, string skill, mapping action, object weapon)
             damage = -1;
         }
         else if( strength > 0 ) {
+            /* 這一刀的傷害值等敘述送出後才報（見下方 report_damage()），
+             * 這段期間 receive_damage() 先不自己報。 */
+            me->set_temp("damage_report_hold", 1);
             if( weapon ) {
                 damage = weapon->inflict_damage(strength, victim);
                 // 武器命中並造成傷害後的特殊效果（例如藍涎刀上毒）。
@@ -532,6 +549,7 @@ fight (object me, object victim, string skill, mapping action, object weapon)
      * 不同元素的傷害力不會加成。 */
     if( damage > 0 && stringp(action["element"]) && objectp(victim) )
         damage += elemental_extra(me, victim, action["element"]);
+    me->delete_temp("damage_report_hold");
 
     /* 成功命中後才取得 restored skill learned。 */
     if( damage > 0 ) restored_hit_gain(me, victim, skill, weapon);
@@ -585,6 +603,9 @@ fight (object me, object victim, string skill, mapping action, object weapon)
         message_vision( msg, me, victim, 1);
         if( damage > 0 && !action["brief"] && !dummy ) report_status(victim);
     }
+
+    /* 打中才報傷害值（已扣防具、含元素傷害；0 = 被防具完全擋住）。 */
+    if( damage >= 0 && objectp(victim) ) report_damage(me, victim, damage);
 
     // 武器攻擊被閃躲、格擋，或命中但力道被完全吸收（沒造成傷害）後的
     // 特殊效果（例如冥魔杖的特攻）。武器沒有定義 miss_ob() 時，這個呼叫什麼都不做。
