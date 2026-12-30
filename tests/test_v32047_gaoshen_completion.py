@@ -64,5 +64,5 @@ def test_tiger_blade_followup_and_moves_remain_present():
     s = text("daemon/skill/tiger-blade.c")
     assert s.count('"action":') == 8
     assert 'me->query_skill("tiger-blade", 1) < 90 || ratio < 70' in s
-    assert 'first_follow = strike' in s
+    assert 'first_follow = chase' in s
     assert 'if( first_follow <= 0' in s
