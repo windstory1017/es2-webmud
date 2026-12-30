@@ -52,7 +52,6 @@ private void create()
     setup();
 }
 
-#define GHOST_FORCE_CAP 750   // 鬼才開 overpower 時的內功力道上限：目前的氣 × 750（一般是 500）
 #define GHOST_MARK  "tiger_blade/ghost"   // 虎刀門鬼才（白象寺藏經塔底讀懂瘋虎功第三層，d/wele/tower.c）
 
 /* 雙手刀；虎刀門鬼才另外可以裝在左手刀上（使用者指示，2026-12-24，docs/martial_arts/白象寺_門派設計.md），
@@ -65,12 +64,15 @@ int valid_enable(string usage)
     return objectp(this_player()) && this_player()->query(GHOST_MARK);
 }
 
-/* 鬼才：追擊打中時抽刀再補一刀，不可迴避、傷害相同（使用者定案，2026-12-24）。 */
+/* 鬼才：第二次追擊打中時抽刀再補一刀，不可迴避，傷害是那一刀的一半；第一次追擊不補刀
+ * （使用者指示，2026-12-30；原本兩次追擊都補、傷害相同）。 */
 private void ghost_extra(object me, object opponent, int damage)
 {
     if( damage <= 0 || !me->query(GHOST_MARK) ) return;
     if( !objectp(opponent) || !living(opponent) || environment(me) != environment(opponent) ) return;
     message_vision(HIR "$N刀勢未盡﹐抽刀回手又補上一刀﹐$n竟是避無可避！\n" NOR, me, opponent, 1);
+    damage = damage / 2;
+    if( damage < 1 ) damage = 1;
     opponent->receive_damage(damage, me, me);
     if( objectp(opponent) ) show_status(opponent, kee_ratio(opponent));
 }
@@ -83,15 +85,9 @@ int valid_learn(object me)
     return 1;
 }
 
-/* 鬼才開了 overpower（瘋虎功十五成功力）時，瘋虎刀法每一刀的內功力道上限由「氣 × 500」提高為「氣 × 750」
- * （使用者指示，2026-12-24：雙手、單手、左手刀都一樣；不是瘋虎刀法的招式照樣受上限）。
- * 由 COMBAT_D->fight() 讀 action 的 force_cap（使用者指示，2026-12-30，原本是無上限）。 */
 private int strike(object me, object opponent, object weapon)
 {
-    mapping act = make_action(pick_move(me), 100);
-
-    if( me->query(GHOST_MARK) && me->query("force_ratio") > 100 ) act["force_cap"] = GHOST_FORCE_CAP;
-    return COMBAT_D->fight(me, opponent, art_id, act, weapon);
+    return COMBAT_D->fight(me, opponent, art_id, make_action(pick_move(me), 100), weapon);
 }
 
 /* 追擊：瘋虎刀法 90 級以上、出手功力十成，第一追必出；
@@ -111,7 +107,6 @@ void attack_using(object me, object opponent, object weapon)
 
     message_vision(HIR "$N一聲怒吼﹐勢如瘋虎般揮刀進擊！\n" NOR, me, opponent, 1);
     first_follow = strike(me, opponent, weapon);
-    ghost_extra(me, opponent, first_follow);
 
     if( first_follow <= 0 || !objectp(opponent) || !living(opponent)
     ||  environment(me) != environment(opponent) ) return;
