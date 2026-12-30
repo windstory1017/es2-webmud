@@ -418,7 +418,7 @@ fight (object me, object victim, string skill, mapping action, object weapon)
                 * (ratio + action["force"]) / 25;
 
         /* 內功加成的上限是「氣 × 500」；招式帶 force_cap 時改用「氣 × force_cap」
-         * （虎刀門鬼才開 overpower 用瘋虎刀法是 600，見 daemon/skill/tiger-blade.c；
+         * （虎刀門鬼才開 overpower 用瘋虎刀法是 750，見 daemon/skill/tiger-blade.c；
          * 使用者指示，2026-12-30，取代 2026-12-24 的無上限）。 */
         force_cap = action["force_cap"] > 0 ? action["force_cap"] : 500;
         kee_required = force_bonus / force_cap;

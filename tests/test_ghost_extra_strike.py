@@ -1,5 +1,5 @@
 """虎刀門鬼才的追擊（使用者指示，2026-12-30）：兩次追擊打中都補一刀、傷害相同；第二追機率看膽識（30%～50%）；
-強盛勢時追擊的傷害加成是瘋虎功 ÷ 10；開 overpower 時內功力道上限「氣 × 600」，其他一律「氣 × 500」。"""
+強盛勢時追擊的傷害加成是瘋虎功 ÷ 10；開 overpower 時內功力道上限「氣 × 750」，其他一律「氣 × 500」。"""
 from pathlib import Path
 
 MUD = Path(__file__).resolve().parents[1] / "source/upstream/mudlib"
@@ -33,9 +33,9 @@ def test_chase_uses_smaller_powerup_bonus_and_restores_it():
     assert blade.count('me->add_temp("apply/damage", cut);') == 1
 
 
-def test_ghost_cap_is_600_only_with_overpower_and_default_is_500():
+def test_ghost_cap_is_750_only_with_overpower_and_default_is_500():
     blade = _src("daemon/skill/tiger-blade.c")
-    assert "#define GHOST_FORCE_CAP 600" in blade
+    assert "#define GHOST_FORCE_CAP 750" in blade
     assert ('if( me->query(GHOST_MARK) && me->query("force_ratio") > 100 ) '
             'act["force_cap"] = GHOST_FORCE_CAP;') in blade
     combat = _src("adm/daemons/combatd.c")
