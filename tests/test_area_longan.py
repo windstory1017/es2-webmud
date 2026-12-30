@@ -161,7 +161,7 @@ def test_dragon_and_pearl():
     assert d.index('setup();') < d.index('set_skill("beast", 150);')
     assert d.index('set_attr("str", 50);') < d.index('setup();')
     assert 'set("chat_chance_combat", 30);' in d and 'set_recovery(2);' in d and 'recovery_msg' in d
-    p = read(L / 'npc/obj/dragon_pearl.c')
+    p = read(MUD / 'd/npc/obj/dragon_pearl.c')   # 龍安、水月村兩區都用，2026-12-30 搬到 /d/npc/obj/
     assert '"dragon pearl", "pearl"' in p and 'add_action("do_roll", "roll")' in p and '/d/longan/lakeshore' in p
     assert '/d/longan/lake_cave' in p and '/d/longan/cave_bottom' in p
 

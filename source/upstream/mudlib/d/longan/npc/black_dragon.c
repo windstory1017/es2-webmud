@@ -7,7 +7,7 @@
 #include <npc.h>
 #include <ansi.h>
 
-#define PEARL       "/d/longan/npc/obj/dragon_pearl"
+#define PEARL       "/d/npc/obj/dragon_pearl"
 #define DRAGON_GIN  1500
 #define DRAGON_KEE  3000
 #define DRAGON_SEN  800
