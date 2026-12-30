@@ -404,22 +404,24 @@ fight (object me, object victim, string skill, mapping action, object weapon)
      *
      * 力道增加: 技能 * 氣 * (功力百分比 + 招式係數)% * 4
      *           => 技能 100, 氣 1000, 十成功力, 無招式, 會增加 400Kg 力道
-     * 需要氣: 所增加力道 / 500（氣不夠時力道加成最多 = 氣 * 500）;
+     * 需要氣: 所增加力道 / 500（氣不夠時力道加成最多 = 氣 * 500；招式可另訂 force_cap）;
      * 消耗精: 隨機(1 到 1 + 所增加力道 / 30000)
      */
     gin_cost = 1;
     if( force_skill = me->skill_mapped("force") )
     {
-        int ratio, kee_required, kee;
+        int ratio, kee_required, kee, force_cap;
 
         if( !(ratio = me->query("force_ratio")) ) ratio = 75;
 
         force_bonus = me->query_skill("force") * me->query_stat("kee") 
                 * (ratio + action["force"]) / 25;
 
-        /* 玩家的內功加成上限一律是「氣 × 500」，虎刀門鬼才開 overpower 也一樣
-         * （使用者指示，2026-12-30，取代 2026-12-24 的無上限）。 */
-        kee_required = force_bonus / 500;
+        /* 內功加成的上限是「氣 × 500」；招式帶 force_cap 時改用「氣 × force_cap」
+         * （虎刀門鬼才開 overpower 用瘋虎刀法是 600，見 daemon/skill/tiger-blade.c；
+         * 使用者指示，2026-12-30，取代 2026-12-24 的無上限）。 */
+        force_cap = action["force_cap"] > 0 ? action["force_cap"] : 500;
+        kee_required = force_bonus / force_cap;
         if( userp(me) && kee_required > 0 ) {
             kee = me->query_stat("kee");
             if( kee < kee_required )

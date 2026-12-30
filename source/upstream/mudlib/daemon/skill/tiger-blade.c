@@ -52,6 +52,7 @@ private void create()
     setup();
 }
 
+#define GHOST_FORCE_CAP 600   // 鬼才開 overpower 時的內功力道上限：目前的氣 × 600（一般是 500）
 #define GHOST_MARK  "tiger_blade/ghost"   // 虎刀門鬼才（白象寺藏經塔底讀懂瘋虎功第三層，d/wele/tower.c）
 
 /* 雙手刀；虎刀門鬼才另外可以裝在左手刀上（使用者指示，2026-12-24，docs/martial_arts/白象寺_門派設計.md），
@@ -85,9 +86,15 @@ int valid_learn(object me)
     return 1;
 }
 
+/* 鬼才開了 overpower（瘋虎功十五成功力）時，瘋虎刀法每一刀的內功力道上限由「氣 × 500」提高為「氣 × 600」
+ * （雙手、單手、左手刀都一樣；不是瘋虎刀法的招式照樣是 500）。
+ * 由 COMBAT_D->fight() 讀 action 的 force_cap（使用者指示，2026-12-30，原本是無上限）。 */
 private int strike(object me, object opponent, object weapon)
 {
-    return COMBAT_D->fight(me, opponent, art_id, make_action(pick_move(me), 100), weapon);
+    mapping act = make_action(pick_move(me), 100);
+
+    if( me->query(GHOST_MARK) && me->query("force_ratio") > 100 ) act["force_cap"] = GHOST_FORCE_CAP;
+    return COMBAT_D->fight(me, opponent, art_id, act, weapon);
 }
 
 /* 追擊：瘋虎刀法 90 級以上、出手功力十成，第一追必出；
