@@ -348,6 +348,18 @@ int elemental_extra(object me, object victim, string element)
     return victim->receive_damage(extra, me, me);
 }
 
+// report_damage()
+//
+// 巫師自己打出的傷害值，只有巫師本人看得到（使用者指示，2026-12-30，測試武功用）。
+// 一般出招由 fight() 呼叫；武功特效、法術等另外造成的傷害由 F_COMBAT 的
+// receive_damage() 呼叫。
+void report_damage(object me, object victim, int damage)
+{
+    if( !objectp(me) || !objectp(victim) || me == victim ) return;
+    if( !userp(me) || !wizardp(me) ) return;
+    tell_object(me, sprintf(HIC "【傷害】%s：%d 點\n" NOR, victim->name(), damage));
+}
+
 // fight()
 //
 // This function serves as a lowest level routine for combat system and
@@ -509,6 +521,9 @@ fight (object me, object victim, string skill, mapping action, object weapon)
             damage = -1;
         }
         else if( strength > 0 ) {
+            /* 這一刀的傷害值等敘述送出後才報（見下方 report_damage()），
+             * 這段期間 receive_damage() 先不自己報。 */
+            me->set_temp("damage_report_hold", 1);
             if( weapon ) {
                 damage = weapon->inflict_damage(strength, victim);
                 // 武器命中並造成傷害後的特殊效果（例如藍涎刀上毒）。
@@ -532,6 +547,7 @@ fight (object me, object victim, string skill, mapping action, object weapon)
      * 不同元素的傷害力不會加成。 */
     if( damage > 0 && stringp(action["element"]) && objectp(victim) )
         damage += elemental_extra(me, victim, action["element"]);
+    me->delete_temp("damage_report_hold");
 
     /* 成功命中後才取得 restored skill learned。 */
     if( damage > 0 ) restored_hit_gain(me, victim, skill, weapon);
@@ -585,6 +601,9 @@ fight (object me, object victim, string skill, mapping action, object weapon)
         message_vision( msg, me, victim, 1);
         if( damage > 0 && !action["brief"] && !dummy ) report_status(victim);
     }
+
+    /* 打中才報傷害值（已扣防具、含元素傷害；0 = 被防具完全擋住）。 */
+    if( damage >= 0 && objectp(victim) ) report_damage(me, victim, damage);
 
     // 武器攻擊被閃躲、格擋，或命中但力道被完全吸收（沒造成傷害）後的
     // 特殊效果（例如冥魔杖的特攻）。武器沒有定義 miss_ob() 時，這個呼叫什麼都不做。
