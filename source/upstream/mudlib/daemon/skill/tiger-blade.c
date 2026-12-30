@@ -115,14 +115,14 @@ private int chase(object me, object opponent, object weapon)
     return damage;
 }
 
-/* 鬼才出第二追的機率（%）：30 +（膽識 - 30）× 2 ÷ 3，最低 30、最高 50，膽識 60 到頂；
- * 膽識含裝備與增益（使用者定案，2026-12-30；取代同日稍早的 random(膽識)%）。 */
+/* 鬼才出第二追的機率（%）：50 +（膽識 - 30）× 2 ÷ 3，最低 50、最高 70，膽識 60 到頂；
+ * 膽識含裝備與增益（使用者定案，2026-12-30；同日由 30～50 提高為 50～70）。 */
 int second_chase_chance(object me)
 {
-    int chance = 30 + (me->query_attr("cor") - 30) * 2 / 3;
+    int chance = 50 + (me->query_attr("cor") - 30) * 2 / 3;
 
-    if( chance < 30 ) return 30;
-    return chance > 50 ? 50 : chance;
+    if( chance < 50 ) return 50;
+    return chance > 70 ? 70 : chance;
 }
 
 /* 追擊：瘋虎刀法 90 級以上、出手功力七成以上（使用者指示，2026-12-30，原本要十成），第一追必出；
