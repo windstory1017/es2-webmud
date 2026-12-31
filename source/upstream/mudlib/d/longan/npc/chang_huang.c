@@ -11,7 +11,7 @@ void create()
     set_name("張黃", ({ "chang huang", "chang", "huang" }));
     set_race("human");
     set_class("fighter");
-    set_level(70);
+    set_level(50);   // 50 級 A 級（使用者指示，2026-12-31）
     set("gender", "male");
     set("age", 60);
     set("attitude", "aggressive");
@@ -23,7 +23,9 @@ void create()
         (: command, "say 這塔是老夫蓋的，塔裡的東西，自然都是老夫的。" :),
         (: command, "emote 側耳聽了聽樓上的動靜，嘿嘿地笑了。" :),
     }));
-    set_power("S");
+    set_skill("quake hammer", 200);   // 撼山鎚法（使用者指示，2026-12-31）；手寫的技能不會被強度蓋掉
+    map_skill("twohanded blunt", "quake hammer");
+    set_power("A");
     set("no_slave", 1);   // 妖塔的主要人物不能被附身帶出塔（使用者指示，2026-12-31）
     setup();
     carry_object("/d/npc/obj/whirlwind_blunt")->wield("twohanded blunt");
